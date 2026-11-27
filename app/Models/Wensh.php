@@ -12,6 +12,8 @@ use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
     'full_name',
     'phone_code',
     'phone',
+    'email',
+    'phone_verified_at',
     'password',
     'photo',
     'current_latitude',
@@ -20,6 +22,11 @@ use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
     'is_veryfaied',
     'lisence_image',
     'lisensce_number',
+    'truck_image',
+    'truck_plate_number',
+    'coverage_radius_km',
+    'verification_status',
+    'rejection_reason',
 ])]
 #[Hidden(['password'])]
 class Wensh extends Authenticatable implements JWTSubject
@@ -31,6 +38,8 @@ class Wensh extends Authenticatable implements JWTSubject
             'current_longitude' => 'decimal:7',
             'is_active' => 'boolean',
             'is_veryfaied' => 'boolean',
+            'phone_verified_at' => 'datetime',
+            'coverage_radius_km' => 'integer',
             'password' => 'hashed',
         ];
     }

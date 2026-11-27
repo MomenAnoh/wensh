@@ -8,6 +8,7 @@ return [
         'enabled' => 'notification status',
         'name' => 'full name',
         'phone' => 'phone number',
+        'phone_code' => 'country calling code',
         'profile_photo' => 'profile photo',
     ],
     'auth' => [
@@ -25,9 +26,16 @@ return [
         'not_found' => 'The requested content was not found.',
     ],
     'driver' => [
-        'invalid_credentials' => 'The phone number or password is incorrect.',
-        'logged_in' => 'Driver signed in successfully.',
-        'registered' => 'Driver registered successfully.',
+        'attributes' => [
+            'coverage_radius_km' => 'coverage radius in kilometers',
+            'license_image' => 'driver license image',
+            'truck_image' => 'winch image',
+            'truck_plate_number' => 'winch plate number',
+        ],
+        'not_approved' => 'Your account has not been approved yet.',
+        'phone_not_verified' => 'Verify your phone number before submitting registration.',
+        'registered' => 'Your registration is submitted and waiting for admin approval.',
+        'status_loaded' => 'Account status loaded successfully.',
     ],
     'car_types' => [
         'loaded' => 'Car types loaded successfully.',

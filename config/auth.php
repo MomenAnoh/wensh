@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Admin;
 use App\Models\User;
 use App\Models\Wensh;
 
@@ -51,6 +52,10 @@ return [
             'driver' => 'jwt',
             'provider' => 'wenshes',
         ],
+        'admin' => [
+            'driver' => 'session',
+            'provider' => 'admins',
+        ],
     ],
 
     /*
@@ -78,6 +83,10 @@ return [
         'wenshes' => [
             'driver' => 'eloquent',
             'model' => Wensh::class,
+        ],
+        'admins' => [
+            'driver' => 'eloquent',
+            'model' => Admin::class,
         ],
 
         // 'users' => [

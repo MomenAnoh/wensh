@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Http\Requests\Api\Driver;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class SendOtpRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     */
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     */
+    public function rules(): array
+    {
+        return [
+            'phone_code' => ['required', 'string', 'regex:/^\+[1-9]\d{0,3}$/'],
+            'phone' => ['required', 'string', 'regex:/^\d{7,15}$/'],
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'phone_code' => __('api.attributes.phone_code'),
+            'phone' => __('api.attributes.phone'),
+        ];
+    }
+}
