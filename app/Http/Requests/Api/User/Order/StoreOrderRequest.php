@@ -25,14 +25,16 @@ class StoreOrderRequest extends FormRequest
     {
         return [
             'car_type_id' => ['required', 'integer', 'exists:car_types,id'],
+            'from_address' => ['required', 'string', 'max:255'],
             'from_latitude' => ['required', 'numeric', 'between:-90,90'],
             'from_longitude' => ['required', 'numeric', 'between:-180,180'],
+            'to_address' => ['required', 'string', 'max:255'],
             'to_latitude' => ['required', 'numeric', 'between:-90,90'],
             'to_longitude' => ['required', 'numeric', 'between:-180,180'],
             'type' => ['required', 'string', Rule::in(['normal', 'scheduled'])],
             'scheduled_day' => ['required_if:type,scheduled', 'nullable', 'date', 'after_or_equal:today'],
             'scheduled_time' => ['required_if:type,scheduled', 'nullable', 'date_format:H:i'],
-            'payment_methods' => ['required'],
+            'payment_methods' => ['required', 'string', Rule::in(['cash', 'online'])],
             'price' => ['required', 'numeric', 'min:0'],
         ];
     }

@@ -28,6 +28,7 @@ Route::middleware(SetApiLocale::class)
                 Route::get('/me', [AuthController::class, 'me'])->name('me');
                 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
                 Route::post('/refresh', [AuthController::class, 'refresh'])->name('refresh');
+                Route::delete('/account', [AuthController::class, 'deleteAccount'])->name('account.destroy');
             });
         });
 
@@ -35,11 +36,17 @@ Route::middleware(SetApiLocale::class)
             Route::get('/terms-and-conditions', 'termsAndConditions')->name('terms-and-conditions');
             Route::get('/privacy-policy', 'privacyPolicy')->name('privacy-policy');
             Route::get('/about-us', 'aboutUs')->name('about-us');
+            Route::get('/faqs', 'faqs')->name('faqs.index');
         });
 
         Route::get('/car-types', [CarTypeController::class, 'index'])->name('car-types.index');
 
         Route::middleware('auth:api')->group(function (): void {
+            Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+            Route::get('/orders/{order}', [OrderController::class, 'show'])
+                ->whereNumber('order')
+                ->name('orders.show');
+
             Route::prefix('order')->name('order.')->group(function (): void {
                 Route::post('/', [OrderController::class, 'store'])->name('store');
                 Route::post('/offers', [OrderOfferController::class, 'storeCounterOffer'])

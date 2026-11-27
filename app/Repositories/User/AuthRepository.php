@@ -44,10 +44,14 @@ class AuthRepository
 
     public function findOrCreateVerifiedUser(string $phone): User
     {
-        $user = User::query()->firstOrCreate(
+        $user = User::withTrashed()->firstOrCreate(
             ['phone' => $phone],
             ['phone_verified_at' => now()],
         );
+
+        if ($user->trashed()) {
+            $user->restore();
+        }
 
         if ($user->phone_verified_at === null) {
             $user->forceFill(['phone_verified_at' => now()])->save();

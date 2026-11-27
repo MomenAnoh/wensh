@@ -12,6 +12,7 @@ return [
         'profile_photo' => 'profile photo',
     ],
     'auth' => [
+        'account_deleted' => 'Your account has been deleted.',
         'invalid_otp' => 'The verification code is invalid or has expired.',
         'logged_out' => 'You have been logged out.',
         'otp_sent' => 'The verification code has been sent.',
@@ -53,6 +54,7 @@ return [
         'accepted' => 'Offer accepted and order prices updated successfully.',
         'counter_offer_sent' => 'Counter offer sent to the driver successfully.',
         'created' => 'Order created successfully.',
+        'loaded' => 'Order data loaded successfully.',
         'offer_sent' => 'Offer sent to the customer successfully.',
         'price_calculated' => 'Suggested price calculated successfully.',
     ],

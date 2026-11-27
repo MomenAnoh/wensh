@@ -11,21 +11,29 @@ use App\Models\User;
 
 class OfferRepository
 {
-    public function createOffer(Order $order, User $user, float $finalPrice): OrderOffer
-    {
-        $price =$order->price;
+    public function createOffer(
+        Order $order,
+        User $user,
+        float $finalPrice,
+        OfferStatus $status,
+    ): OrderOffer {
+        $price = $order->price;
         $fees = $order->app_fee;
 
-       $offer = OrderOffer::query()->create([
+        $offer = OrderOffer::query()->create([
             'user_id' => $order->user_id,
             'order_id' => $order->id,
             'made_from' => UserTypes::User,
             'price' => $price,
             'fees' => $fees,
             'total_price' => round($finalPrice, 2),
-            'status' => OfferStatus::Pending,
+            'status' => $status,
         ]);
-        OrderCreated::dispatch($offer);
+
+        if ($status === OfferStatus::Pending) {
+            OrderCreated::dispatch($offer);
+        }
+
         return $offer;
     }
 }

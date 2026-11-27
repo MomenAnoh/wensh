@@ -17,8 +17,10 @@ class OrderResource extends JsonResource
         return [
             'id' => $this->id,
             'car_type_id' => $this->car_type_id,
+            'from_address' => $this->from_address,
             'from_latitude' => $this->from_latitude,
             'from_longitude' => $this->from_longitude,
+            'to_address' => $this->to_address,
             'to_latitude' => $this->to_latitude,
             'to_longitude' => $this->to_longitude,
             'type' => $this->type,

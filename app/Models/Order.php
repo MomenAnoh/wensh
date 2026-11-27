@@ -11,8 +11,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable([
     'user_id',
     'car_type_id',
+    'from_address',
     'from_latitude',
     'from_longitude',
+    'to_address',
     'to_latitude',
     'to_longitude',
     'type',

@@ -2,12 +2,16 @@
 
 namespace App\Services\User;
 
+use App\Enums\OfferStatus;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\Setting;
 use App\Models\User;
 use App\Repositories\User\OfferRepository;
 use App\Repositories\User\OrderRepository;
+use App\Support\ApiResponse;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\URL;
 
 class OrderService
 {
@@ -30,11 +34,15 @@ class OrderService
         $data['suggested_price'] = $suggestedPrice['suggested_price'];
         $finalPrice = $data['price'] + ($data['price'] * $appFee / 100);
         $data['final_price'] = $finalPrice;
-        $data['status'] = OrderStatus::Pending;
+        $isOnlinePayment = $data['payment_methods'] === 'online';
+        $data['status'] = $isOnlinePayment
+            ? OrderStatus::PendingForPayed
+            : OrderStatus::Pending;
 
         $order = $this->orderRepository->create($data);
 
-        $this->offerRepository->createOffer($order, $user, $finalPrice);
+        $offerStatus = $isOnlinePayment ? OfferStatus::PendingForPayed : OfferStatus::Pending;
+        $this->offerRepository->createOffer($order, $user, $finalPrice, $offerStatus);
 
         return $order->load([
             'carType',
@@ -81,5 +89,32 @@ class OrderService
         $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
 
         return $earthRadius * $c;
+    }
+
+    public function paymentUrls(Order $order): JsonResponse
+    {
+        $expiresAt = now()->addMinutes(15);
+        $parameters = [
+            'order' => $order->getKey(),
+            'locale' => app()->getLocale(),
+        ];
+
+        return ApiResponse::success(__('api.orders.created'), [
+            'payment_url' => URL::temporarySignedRoute(
+                'payment-simulator.show',
+                $expiresAt,
+                $parameters,
+            ),
+            'success_url' => URL::temporarySignedRoute(
+                'payment-simulator.complete',
+                $expiresAt,
+                $parameters + ['result' => 'success'],
+            ),
+            'failure_url' => URL::temporarySignedRoute(
+                'payment-simulator.complete',
+                $expiresAt,
+                $parameters + ['result' => 'failure'],
+            ),
+        ], 201);
     }
 }

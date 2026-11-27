@@ -60,6 +60,14 @@ class AuthController extends Controller
         return ApiResponse::success(__('api.auth.logged_out'));
     }
 
+    public function deleteAccount(Request $request): JsonResponse
+    {
+        $request->user('api')->delete();
+        auth('api')->logout();
+
+        return ApiResponse::success(__('api.auth.account_deleted'));
+    }
+
     public function refresh(): JsonResponse
     {
         return ApiResponse::success(__('api.auth.refreshed'), [

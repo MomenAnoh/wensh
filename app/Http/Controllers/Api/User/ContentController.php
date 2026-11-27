@@ -34,4 +34,12 @@ class ContentController extends Controller
             $this->contentService->aboutUs(),
         );
     }
+
+    public function faqs(): JsonResponse
+    {
+        return ApiResponse::success(
+            __('api.content.loaded'),
+            $this->contentService->faqs(),
+        );
+    }
 }
