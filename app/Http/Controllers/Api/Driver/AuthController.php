@@ -53,9 +53,9 @@ class AuthController extends Controller
 
     public function register(RegisterWenshRequest $request, AuthService $authService): JsonResponse
     {
-        $result = $authService->register($request->validated());
+        $wensh = $authService->register($request->validated());
 
-        return $this->tokenResponse($result['wensh'], $result['token'], __('api.driver.registered'), $request, 201);
+        return ApiResponse::success(__('api.driver.registered'), ['wensh' => $wensh]);
     }
 
     public function status(Request $request): JsonResponse

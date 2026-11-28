@@ -156,6 +156,11 @@
                                 @if(isset($sidebarPendingCount) && $sidebarPendingCount > 0)<span class="badge bg-warning rounded-pill ms-auto">{{ $sidebarPendingCount }}</span>@endif
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.content.*') ? 'active' : '' }}" href="{{ route('admin.content.index') }}">
+                                <i class="bi bi-file-earmark-text"></i><span>{{ __('admin.content.title') }}</span>
+                            </a>
+                        </li>
                     </ul>
                 </nav>
             </div>

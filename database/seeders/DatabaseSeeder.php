@@ -18,6 +18,8 @@ class DatabaseSeeder extends Seeder
         $this->call(CarTypeSeeder::class);
         $this->call(AdminSeeder::class);
         $this->call(FaqSeeder::class);
+        $this->call(ContentPageSeeder::class);
+        $this->call(ComplaintTypeSeeder::class);
 
         // User::factory(10)->create();
 

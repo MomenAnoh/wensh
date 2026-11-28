@@ -1,8 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\Driver\AuthController;
+use App\Http\Controllers\Api\Driver\ComplaintController;
+use App\Http\Controllers\Api\Driver\ContentController;
 use App\Http\Controllers\Api\Driver\OrderOfferController;
-use App\Http\Middleware\EnsureWenshApproved;
 use App\Http\Middleware\SetApiLocale;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +19,17 @@ Route::middleware(SetApiLocale::class)
                 Route::get('/status', [AuthController::class, 'status'])->name('status');
             });
         });
+
+        Route::prefix('content')->name('content.')->controller(ContentController::class)->group(function (): void {
+            Route::get('/terms-and-conditions', 'termsAndConditions')->name('terms-and-conditions');
+            Route::get('/privacy-policy', 'privacyPolicy')->name('privacy-policy');
+            Route::get('/about-us', 'aboutUs')->name('about-us');
+            Route::get('/faqs', 'faqs')->name('faqs.index');
+        });
+        Route::get('/complaint-types', [ComplaintController::class, 'types'])->name('complaint-types.index');
+        Route::middleware(['wensh_auth', 'throttle:10,1'])
+            ->post('/complaints', [ComplaintController::class, 'store'])
+            ->name('complaints.store');
 
         Route::middleware('wensh_approved')->group(function (): void {
 

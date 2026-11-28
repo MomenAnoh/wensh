@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\ContentManagementController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LocaleController;
 use App\Http\Controllers\Admin\WenshReviewController;
@@ -30,6 +31,14 @@ Route::prefix('admin')->name('admin.')->middleware(SetAdminLocale::class)->group
     Route::middleware('auth:admin')->group(function (): void {
         Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/content', [ContentManagementController::class, 'index'])->name('content.index');
+        Route::put('/content/page', [ContentManagementController::class, 'updatePage'])->name('content.page.update');
+        Route::post('/content/faqs', [ContentManagementController::class, 'storeFaq'])->name('content.faqs.store');
+        Route::put('/content/faqs/{faq}', [ContentManagementController::class, 'updateFaq'])->name('content.faqs.update');
+        Route::delete('/content/faqs/{faq}', [ContentManagementController::class, 'destroyFaq'])->name('content.faqs.destroy');
+        Route::post('/content/complaint-types', [ContentManagementController::class, 'storeComplaintType'])->name('content.complaint-types.store');
+        Route::put('/content/complaint-types/{complaintType}', [ContentManagementController::class, 'updateComplaintType'])->name('content.complaint-types.update');
+        Route::delete('/content/complaint-types/{complaintType}', [ContentManagementController::class, 'destroyComplaintType'])->name('content.complaint-types.destroy');
         Route::get('/drivers', [DashboardController::class, 'drivers'])->name('drivers.index');
         Route::get('/drivers/{wensh}/documents/{document}', [WenshReviewController::class, 'document'])
             ->whereIn('document', ['license', 'truck'])

@@ -26,6 +26,10 @@ return [
         'loaded' => 'Content loaded successfully.',
         'not_found' => 'The requested content was not found.',
     ],
+    'complaints' => [
+        'created' => 'Your complaint was submitted successfully.',
+        'types_loaded' => 'Complaint types loaded successfully.',
+    ],
     'driver' => [
         'attributes' => [
             'coverage_radius_km' => 'coverage radius in kilometers',

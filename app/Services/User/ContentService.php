@@ -2,6 +2,7 @@
 
 namespace App\Services\User;
 
+use App\Enums\AudienceType;
 use App\Repositories\User\ContentRepository;
 
 class ContentService
@@ -11,32 +12,32 @@ class ContentService
     /**
      * @return array<int, array{id: int, question: string, answer: string}>
      */
-    public function faqs(): array
+    public function faqs(AudienceType $audience = AudienceType::User): array
     {
-        return $this->contentRepository->faqs();
+        return $this->contentRepository->faqs($audience);
     }
 
     /**
      * @return array{title: string, last_updated: string, sections: array<int, array{title: string, body: string}>}
      */
-    public function termsAndConditions(): array
+    public function termsAndConditions(AudienceType $audience = AudienceType::User): array
     {
-        return $this->contentRepository->termsAndConditions();
+        return $this->contentRepository->termsAndConditions($audience);
     }
 
     /**
      * @return array{title: string, last_updated: string, sections: array<int, array{title: string, body: string}>}
      */
-    public function privacyPolicy(): array
+    public function privacyPolicy(AudienceType $audience = AudienceType::User): array
     {
-        return $this->contentRepository->privacyPolicy();
+        return $this->contentRepository->privacyPolicy($audience);
     }
 
     /**
      * @return array{title: string, last_updated: string, sections: array<int, array{title: string, body: string}>}
      */
-    public function aboutUs(): array
+    public function aboutUs(AudienceType $audience = AudienceType::User): array
     {
-        return $this->contentRepository->aboutUs();
+        return $this->contentRepository->aboutUs($audience);
     }
 }

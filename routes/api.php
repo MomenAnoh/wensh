@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\User\AuthController;
 use App\Http\Controllers\Api\User\CarTypeController;
+use App\Http\Controllers\Api\User\ComplaintController;
 use App\Http\Controllers\Api\User\ContentController;
 use App\Http\Controllers\Api\User\NotificationPreferenceController;
 use App\Http\Controllers\Api\User\OrderController;
@@ -40,8 +41,12 @@ Route::middleware(SetApiLocale::class)
         });
 
         Route::get('/car-types', [CarTypeController::class, 'index'])->name('car-types.index');
+        Route::get('/complaint-types', [ComplaintController::class, 'types'])->name('complaint-types.index');
 
         Route::middleware('auth:api')->group(function (): void {
+            Route::post('/complaints', [ComplaintController::class, 'store'])
+                ->middleware('throttle:10,1')
+                ->name('complaints.store');
             Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
             Route::get('/orders/{order}', [OrderController::class, 'show'])
                 ->whereNumber('order')

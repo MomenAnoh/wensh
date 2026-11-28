@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\User;
 
+use App\Enums\AudienceType;
 use App\Http\Controllers\Controller;
 use App\Services\User\ContentService;
 use App\Support\ApiResponse;
@@ -15,7 +16,7 @@ class ContentController extends Controller
     {
         return ApiResponse::success(
             __('api.content.loaded'),
-            $this->contentService->termsAndConditions(),
+            $this->contentService->termsAndConditions(AudienceType::User),
         );
     }
 
@@ -23,7 +24,7 @@ class ContentController extends Controller
     {
         return ApiResponse::success(
             __('api.content.loaded'),
-            $this->contentService->privacyPolicy(),
+            $this->contentService->privacyPolicy(AudienceType::User),
         );
     }
 
@@ -31,7 +32,7 @@ class ContentController extends Controller
     {
         return ApiResponse::success(
             __('api.content.loaded'),
-            $this->contentService->aboutUs(),
+            $this->contentService->aboutUs(AudienceType::User),
         );
     }
 
@@ -39,7 +40,7 @@ class ContentController extends Controller
     {
         return ApiResponse::success(
             __('api.content.loaded'),
-            $this->contentService->faqs(),
+            $this->contentService->faqs(AudienceType::User),
         );
     }
 }

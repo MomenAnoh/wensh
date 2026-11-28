@@ -9,12 +9,9 @@ use App\Services\User\OtpDeliveryService;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Crypt;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
-use Throwable;
 
 class AuthService
 {
@@ -81,21 +78,18 @@ class AuthService
     /** @param array<string, mixed> $data @return array{wensh: Wensh, token: string} */
     public function register(array $data)
     {
-            $photoPath = $this->storeUpload($data['photo'], 'wenshes/profiles', 'public');
-            $uploadedPaths['public'][] = $photoPath;
-            $licensePath = $this->storeUpload($data['license_image'], 'wenshes/licenses', 'local');
-            $uploadedPaths['local'][] = $licensePath;
-            $truckPath = $this->storeUpload($data['truck_image'], 'wenshes/trucks', 'local');
-            $uploadedPaths['local'][] = $truckPath;
-            $data['photo'] = $photoPath;
-            $data['lisence_image'] = $licensePath;
-            $data['truck_image'] = $truckPath;
-            $wensh = $this->authRepository->createWensh($data);
+        $photoPath = $this->storeUpload($data['photo'], 'wenshes/profiles', 'public');
+        $uploadedPaths['public'][] = $photoPath;
+        $licensePath = $this->storeUpload($data['license_image'], 'wenshes/licenses', 'local');
+        $uploadedPaths['local'][] = $licensePath;
+        $truckPath = $this->storeUpload($data['truck_image'], 'wenshes/trucks', 'local');
+        $uploadedPaths['local'][] = $truckPath;
+        $data['photo'] = $photoPath;
+        $data['lisence_image'] = $licensePath;
+        $data['truck_image'] = $truckPath;
+        $wensh = $this->authRepository->createWensh($data);
 
-        return [
-            'wensh' => $wensh,
-            'token' => auth('wensh')->login($wensh),
-        ];
+        return $wensh;
     }
 
     private function storeUpload(UploadedFile $file, string $directory, string $disk): string
