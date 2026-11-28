@@ -12,9 +12,10 @@ class EmitOrderService
      */
     public function emitOffer(OrderOffer $offer): array
     {
+         $wenshIds = [1, 2];
         return Http::withToken(config('services.node.secret'))
             ->post(config('services.node.url').'/send-event', [
-                'room' => 'wensh_1',
+                'wensh_ids' => $wenshIds,
                 'event' => 'receive_offer',
                 'data' => [
                     'offer' => 'My Offer',

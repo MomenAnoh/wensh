@@ -33,22 +33,36 @@ io.on('connection', (socket) => {
 });
 
 app.post('/send-event', (req, res) => {
+  console.log('Received request to send event:', req.body);
+    const { wensh_ids, event, data,room } = req.body;
 
-    const { room, event, data } = req.body;
-
-    if (!room || !event) {
-
-        return res.status(400).json({
-            success: false,
-            message: 'Room and event are required'
-        });
+    if(event == 'receive_offer'){
+    if (!wensh_ids?.length || !event) {
+            return res.status(400).json({
+                success: false,
+                message: 'Wensh IDs and event are required'
+            });
+        }
     }
- console.log(`Sending event: ${event} to room: ${room} with data:`, data);
-    io.to(room).emit(event, data);
+
+    console.log('Rertewrtrewtfret');
+    if(event == 'receive_offer'){
+            const rooms = wensh_ids.map(id => `wensh_${id}`);
+            io.to(rooms).emit(event, data);
+            console.log(`Sending event: ${event} to rooms: ${rooms} with data:`, data);
+    }
+    else{
+        const targetroom = room;
+        io.to(targetroom).emit(event, data);
+            console.log(`Sending event: ${event} to room: ${targetroom} with data:`, data);
+
+    }
+
+
 
     return res.json({
         success: true,
-        message: 'Event sent successfully'
+        message: 'Event sent successfully',
     });
 });
 
