@@ -78,7 +78,7 @@
                         <div class="position-relative">
                             <input type="search" class="form-control" placeholder="{{ __('admin.search_placeholder') }}" x-model="query" @input="search()" data-search-input aria-label="{{ __('admin.search') }}">
                             <i class="bi bi-search position-absolute top-50 end-0 translate-middle-y me-3"></i>
-                            <div x-cloak x-show="results.length > 0" x-transition class="position-absolute top-100 start-0 w-100 bg-white border rounded-2 shadow-lg mt-1 z-3">
+                            <div x-cloak x-show="results.length > 0" x-transition class="search-results position-absolute top-100 start-0 w-100 bg-white border rounded-2 shadow-lg mt-1 z-3">
                                 <template x-for="result in results" :key="result.title">
                                     <a :href="result.url" class="d-block px-3 py-2 text-decoration-none text-dark border-bottom">
                                         <div class="d-flex align-items-center">

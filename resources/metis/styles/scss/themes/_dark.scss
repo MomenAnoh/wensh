@@ -6,46 +6,397 @@
 // one step *above* it — the inverse of the light theme's relationship, which is
 // what makes a dark UI read as layered instead of muddy.
 //
+// Several Bootstrap Sass variables in abstracts/_variables.scss (input border,
+// dropdown active bg, table-light…) compile to fixed *light* colours, so they do
+// not follow the theme on their own. Everything below re-points them at
+// dark-aware tokens.
+//
 // ==========================================================================
 
 [data-bs-theme="dark"] {
+  // Native controls (date picker, number spinners, scrollbars, autofill) render
+  // in their dark variant.
+  color-scheme: dark;
+
   --bs-body-bg: var(--surface-app);
   --bs-body-color: var(--ink-primary);
   --bs-secondary-color: var(--ink-secondary);
   --bs-tertiary-color: var(--ink-muted);
   --bs-border-color: #{$gray-800};
-  --bs-border-color-translucent: #{$gray-700};
+  --bs-border-color-translucent: #{rgba($white, 0.08)};
   --bs-emphasis-color: #{$gray-50};
   --bs-secondary-bg: var(--surface-sunken);
   --bs-tertiary-bg: var(--surface-sunken);
+  --bs-heading-color: #{$gray-50};
 
+  // Field tokens. Fields sit slightly *below* the panel they live in, with a
+  // border that is visible but quiet — not the light theme's grey-300 line.
+  --field-bg: #111113;
+  --field-bg-hover: #141417;
+  --field-border: #{$gray-700};
+  --field-border-hover: #{$gray-600};
+  --field-placeholder: #{$gray-500};
+  --field-disabled-bg: #{rgba($gray-800, 0.45)};
+  --field-focus-ring: #{rgba($primary, 0.28)};
+
+  // ------------------------------------------------------------------------
+  // Chrome
+  // ------------------------------------------------------------------------
   .admin-header .navbar {
     background-color: var(--surface-panel) !important;
     backdrop-filter: none;
-    border-bottom-color: var(--bs-border-color);
+    border-bottom-color: var(--bs-border-color) !important;
   }
 
   .admin-sidebar {
     background-color: var(--surface-panel);
     border-right-color: var(--bs-border-color);
-  }
-
-  html[dir="rtl"] .admin-sidebar {
     border-left-color: var(--bs-border-color);
   }
 
+  .admin-footer {
+    background-color: var(--surface-app);
+    border-top-color: var(--bs-border-color);
+  }
+
+  // ------------------------------------------------------------------------
+  // Cards
+  // ------------------------------------------------------------------------
   .card {
     // Fully opaque. The old rule used rgba(30,41,59,0.7), so every card blended
     // with whatever sat behind it and no two cards matched.
+    --bs-card-bg: var(--surface-panel);
+    --bs-card-border-color: var(--bs-border-color);
+    --bs-card-cap-bg: transparent;
+    background-color: var(--surface-panel);
+    border-color: var(--bs-border-color);
+    box-shadow: 0 1px 0 rgba($white, 0.02) inset, 0 1px 2px rgba($black, 0.4);
+  }
+
+  .card-header,
+  .card-footer {
+    border-color: var(--bs-border-color);
+  }
+
+  .card-footer {
+    background-color: rgba($white, 0.015);
+  }
+
+  // Bordered blocks inside cards (FAQ / page / complaint-type editors).
+  .card .border.rounded {
+    background-color: rgba($white, 0.015);
+    border-color: var(--bs-border-color) !important;
+  }
+
+  .stats-card {
     background-color: var(--surface-panel);
     border-color: var(--bs-border-color);
   }
 
-  // Slightly lifted panel surface for the sunken/inset elements so they stay
-  // distinguishable against a near-black ground.
+  // Neutral icon tiles (see components/_cards.scss), lifted one step above the
+  // panel instead of dropping to the near-black sunken surface.
   .stats-card .stats-icon,
   .activity-feed .activity-icon {
     background-color: #{$gray-800} !important;
-    color: var(--ink-secondary) !important;
+    border-color: #{$gray-700};
+    color: var(--ink-primary) !important;
   }
+
+  // ------------------------------------------------------------------------
+  // Form fields
+  // ------------------------------------------------------------------------
+  .form-control,
+  .form-select {
+    background-color: var(--field-bg);
+    border-color: var(--field-border);
+    color: var(--ink-primary);
+
+    &::placeholder {
+      color: var(--field-placeholder);
+      opacity: 1;
+    }
+
+    &:hover:not(:disabled):not(:focus) {
+      background-color: var(--field-bg-hover);
+      border-color: var(--field-border-hover);
+    }
+
+    &:focus {
+      background-color: var(--field-bg);
+      border-color: $primary;
+      box-shadow: 0 0 0 3px var(--field-focus-ring);
+      color: var(--ink-primary);
+    }
+
+    &:disabled,
+    &[readonly] {
+      background-color: var(--field-disabled-bg);
+      border-color: var(--bs-border-color);
+      color: var(--ink-muted);
+    }
+
+    &.is-invalid {
+      border-color: #{$danger};
+
+      &:focus {
+        box-shadow: 0 0 0 3px #{rgba($danger, 0.28)};
+      }
+    }
+
+    &.is-valid {
+      border-color: #{$success};
+
+      &:focus {
+        box-shadow: 0 0 0 3px #{rgba($success, 0.28)};
+      }
+    }
+
+    // Chrome paints autofilled fields with its own light background.
+    &:-webkit-autofill,
+    &:-webkit-autofill:hover,
+    &:-webkit-autofill:focus {
+      -webkit-text-fill-color: var(--ink-primary);
+      -webkit-box-shadow: 0 0 0 1000px var(--field-bg) inset;
+      caret-color: var(--ink-primary);
+    }
+  }
+
+  .form-select option {
+    background-color: var(--surface-panel);
+    color: var(--ink-primary);
+  }
+
+  // Date / time pickers: lighten the native calendar icon.
+  input[type="date"],
+  input[type="datetime-local"],
+  input[type="time"],
+  input[type="month"] {
+    &::-webkit-calendar-picker-indicator {
+      opacity: 0.7;
+      cursor: pointer;
+    }
+  }
+
+  textarea.form-control {
+    scrollbar-color: #{$gray-700} transparent;
+  }
+
+  .form-label,
+  .col-form-label {
+    color: var(--ink-secondary);
+    font-weight: 500;
+  }
+
+  .form-text {
+    color: var(--ink-muted);
+  }
+
+  .input-group-text {
+    background-color: var(--surface-sunken);
+    border-color: var(--field-border);
+    color: var(--ink-secondary);
+  }
+
+  .form-check-input {
+    background-color: var(--field-bg);
+    border-color: var(--field-border-hover);
+
+    &:checked {
+      background-color: $primary;
+      border-color: $primary;
+    }
+
+    &:focus {
+      border-color: $primary;
+      box-shadow: 0 0 0 3px var(--field-focus-ring);
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // Header search
+  // ------------------------------------------------------------------------
+  .admin-header .search-container {
+    .form-control {
+      background-color: var(--field-bg);
+      border-color: var(--bs-border-color);
+    }
+
+    .bi-search {
+      color: var(--ink-muted);
+    }
+  }
+
+  .search-results {
+    background-color: var(--surface-panel) !important;
+    border-color: var(--bs-border-color) !important;
+    box-shadow: 0 12px 32px rgba($black, 0.55) !important;
+
+    a {
+      color: var(--ink-primary) !important;
+      border-color: var(--bs-border-color) !important;
+
+      &:hover,
+      &:focus {
+        background-color: var(--surface-hover);
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // Dropdowns
+  // ------------------------------------------------------------------------
+  .dropdown-menu {
+    --bs-dropdown-bg: var(--surface-panel);
+    --bs-dropdown-border-color: var(--bs-border-color);
+    --bs-dropdown-link-color: var(--ink-primary);
+    --bs-dropdown-link-hover-bg: var(--surface-hover);
+    --bs-dropdown-link-hover-color: var(--ink-primary);
+    --bs-dropdown-link-active-bg: #{rgba($primary, 0.18)};
+    --bs-dropdown-link-active-color: var(--bs-primary-text-emphasis);
+    --bs-dropdown-divider-bg: var(--bs-border-color);
+    background-color: var(--surface-panel);
+    border: 1px solid var(--bs-border-color);
+    box-shadow: 0 12px 32px rgba($black, 0.55);
+  }
+
+  // ------------------------------------------------------------------------
+  // Tables
+  // ------------------------------------------------------------------------
+  .table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--ink-primary);
+    --bs-table-border-color: var(--bs-border-color);
+    --bs-table-hover-bg: #{rgba($white, 0.03)};
+    --bs-table-hover-color: var(--ink-primary);
+    --bs-table-striped-bg: #{rgba($white, 0.02)};
+    border-color: var(--bs-border-color);
+
+    > :not(caption) > * > * {
+      border-bottom-color: var(--bs-border-color);
+    }
+
+    > thead > tr > th,
+    .table-light th {
+      --bs-table-bg: #{$gray-900};
+      --bs-table-color: var(--ink-secondary);
+      background-color: #{rgba($white, 0.025)};
+      color: var(--ink-secondary);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      border-bottom-color: var(--bs-border-color);
+    }
+  }
+
+  .table-light {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--ink-secondary);
+    --bs-table-border-color: var(--bs-border-color);
+  }
+
+  // ------------------------------------------------------------------------
+  // Navigation, pagination, misc
+  // ------------------------------------------------------------------------
+  .nav-tabs {
+    --bs-nav-tabs-border-color: var(--bs-border-color);
+    --bs-nav-tabs-link-hover-border-color: transparent transparent var(--bs-border-color);
+    --bs-nav-tabs-link-active-bg: var(--surface-panel);
+    --bs-nav-tabs-link-active-color: var(--ink-primary);
+    --bs-nav-tabs-link-active-border-color: var(--bs-border-color) var(--bs-border-color) var(--surface-panel);
+
+    .nav-link {
+      color: var(--ink-secondary);
+
+      &:hover {
+        color: var(--ink-primary);
+      }
+
+      &.active {
+        font-weight: 600;
+        box-shadow: inset 0 2px 0 $primary;
+      }
+    }
+  }
+
+  .pagination {
+    --bs-pagination-bg: var(--surface-panel);
+    --bs-pagination-color: var(--ink-secondary);
+    --bs-pagination-border-color: var(--bs-border-color);
+    --bs-pagination-hover-bg: var(--surface-hover);
+    --bs-pagination-hover-color: var(--ink-primary);
+    --bs-pagination-hover-border-color: var(--bs-border-color);
+    --bs-pagination-focus-bg: var(--surface-hover);
+    --bs-pagination-disabled-bg: var(--surface-panel);
+    --bs-pagination-disabled-color: var(--ink-muted);
+    --bs-pagination-disabled-border-color: var(--bs-border-color);
+    --bs-pagination-active-bg: #{$primary};
+    --bs-pagination-active-border-color: #{$primary};
+  }
+
+  .list-group {
+    --bs-list-group-bg: var(--surface-panel);
+    --bs-list-group-border-color: var(--bs-border-color);
+    --bs-list-group-action-hover-bg: var(--surface-hover);
+  }
+
+  .modal {
+    --bs-modal-bg: var(--surface-panel);
+    --bs-modal-border-color: var(--bs-border-color);
+    --bs-modal-header-border-color: var(--bs-border-color);
+    --bs-modal-footer-border-color: var(--bs-border-color);
+  }
+
+  .toast {
+    --bs-toast-bg: var(--surface-panel);
+    --bs-toast-border-color: var(--bs-border-color);
+    --bs-toast-header-bg: var(--surface-sunken);
+    --bs-toast-header-color: var(--ink-primary);
+  }
+
+  // Light-only utility classes used in Blade markup.
+  .bg-white {
+    background-color: var(--surface-panel) !important;
+  }
+
+  .bg-light {
+    background-color: var(--surface-sunken) !important;
+  }
+
+  .text-dark {
+    color: var(--ink-primary) !important;
+  }
+
+  hr {
+    border-color: var(--bs-border-color);
+    opacity: 1;
+  }
+
+  // Outline secondary buttons outside the header (header ones are styled in
+  // components/_header-buttons.scss).
+  .btn-outline-secondary {
+    color: var(--ink-secondary);
+    border-color: var(--field-border);
+
+    &:hover,
+    &.active {
+      color: var(--ink-primary) !important;
+      background-color: var(--surface-hover);
+      border-color: var(--field-border-hover);
+    }
+  }
+
+  // Accent-tinted alerts read better than Bootstrap's very dark defaults.
+  .alert {
+    border-width: 1px;
+  }
+
+  ::selection {
+    background-color: rgba($primary, 0.45);
+    color: $white;
+  }
+}
+
+// RTL sidebar border flips sides.
+html[dir="rtl"][data-bs-theme="dark"] .admin-sidebar {
+  border-left-color: var(--bs-border-color);
 }
