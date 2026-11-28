@@ -17,6 +17,7 @@ class OrderOfferResource extends JsonResource
         return [
             'id' => $this->id,
             'order_id' => $this->order_id,
+            'type' => $this->type,
             'made_from' => $this->made_from,
             'price' => $this->price,
             'fees' => $this->fees,

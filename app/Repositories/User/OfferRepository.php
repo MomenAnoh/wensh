@@ -23,6 +23,7 @@ class OfferRepository
         $offer = OrderOffer::query()->create([
             'user_id' => $order->user_id,
             'order_id' => $order->id,
+            'type' => $order->type,
             'made_from' => UserTypes::User,
             'price' => $price,
             'fees' => $fees,

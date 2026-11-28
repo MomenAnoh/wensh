@@ -21,7 +21,7 @@ class WenshResource extends JsonResource
             'phone' => $this->phone,
             'email' => $this->email,
             'photo' => $this->photo,
-            'verification_status' => $this->verification_status,
+            'is_veryfaied' => $this->is_veryfaied,
             'rejection_reason' => $this->rejection_reason,
             'submitted_at' => $this->created_at,
         ];

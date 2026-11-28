@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['order_id', 'made_from', 'price', 'fees', 'total_price', 'status', 'user_id', 'wensh_id'])]
+#[Fillable(['order_id', 'type', 'made_from', 'price', 'fees', 'total_price', 'status', 'user_id', 'wensh_id'])]
 class OrderOffer extends Model
 {
     protected function casts(): array

@@ -6,7 +6,9 @@ use App\Models\OtpChallenge;
 use App\Models\Wensh;
 use App\Repositories\Driver\AuthRepository;
 use App\Services\User\OtpDeliveryService;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
@@ -48,7 +50,7 @@ class AuthService
         ];
     }
 
-    /** @return array{wensh: Wensh|null, token: string|null} */
+    /** @return array{wensh: Wensh|null, token: string|null, registration_token: string|null} */
     public function verifyOtp(string $phoneCode, string $phone, string $code): array
     {
         $phoneKey = $this->phoneKey($phoneCode, $phone);
@@ -77,62 +79,18 @@ class AuthService
     }
 
     /** @param array<string, mixed> $data @return array{wensh: Wensh, token: string} */
-    public function register(array $data): array
+    public function register(array $data)
     {
-        $phoneKey = $this->phoneKey($data['phone_code'], $data['phone']);
-        $uploadedPaths = ['public' => [], 'local' => []];
-
-        try {
             $photoPath = $this->storeUpload($data['photo'], 'wenshes/profiles', 'public');
             $uploadedPaths['public'][] = $photoPath;
             $licensePath = $this->storeUpload($data['license_image'], 'wenshes/licenses', 'local');
             $uploadedPaths['local'][] = $licensePath;
             $truckPath = $this->storeUpload($data['truck_image'], 'wenshes/trucks', 'local');
             $uploadedPaths['local'][] = $truckPath;
-
-            $wensh = DB::transaction(function () use ($data, $phoneKey, $photoPath, $licensePath, $truckPath): Wensh {
-                $challenge = $this->authRepository->findOtpChallengeForUpdate($phoneKey);
-
-                if (
-                    $challenge === null
-                    || $challenge->verified_at === null
-                    || $challenge->consumed_at !== null
-                    || $challenge->expires_at->isPast()
-                ) {
-                    throw ValidationException::withMessages([
-                        'phone' => [__('api.driver.phone_not_verified')],
-                    ]);
-                }
-
-                if (! $this->authRepository->consumeOtpChallenge($challenge)) {
-                    throw ValidationException::withMessages([
-                        'phone' => [__('api.driver.phone_not_verified')],
-                    ]);
-                }
-
-                return $this->authRepository->createWensh([
-                    'full_name' => $data['full_name'],
-                    'phone_code' => $data['phone_code'],
-                    'phone' => $data['phone'],
-                    'email' => $data['email'] ?? null,
-                    'phone_verified_at' => $challenge->verified_at,
-                    'photo' => $photoPath,
-                    'lisence_image' => $licensePath,
-                    'truck_image' => $truckPath,
-                    'truck_plate_number' => $data['truck_plate_number'],
-                    'coverage_radius_km' => $data['coverage_radius_km'],
-                    'is_active' => false,
-                    'is_veryfaied' => false,
-                    'verification_status' => 'pending',
-                ]);
-            });
-        } catch (Throwable $exception) {
-            foreach ($uploadedPaths as $disk => $paths) {
-                Storage::disk($disk)->delete($paths);
-            }
-
-            throw $exception;
-        }
+            $data['photo'] = $photoPath;
+            $data['lisence_image'] = $licensePath;
+            $data['truck_image'] = $truckPath;
+            $wensh = $this->authRepository->createWensh($data);
 
         return [
             'wensh' => $wensh,
@@ -162,6 +120,35 @@ class AuthService
     private function phoneKey(string $phoneCode, string $phone): string
     {
         return 'driver:'.$phoneCode.':'.$phone;
+    }
+
+    /**
+     * @return array{phone_key: string, phone_code: string, phone: string}
+     */
+    private function phoneDataFromRegistrationToken(string $registrationToken): array
+    {
+        try {
+            $phoneKey = Crypt::decryptString($registrationToken);
+        } catch (DecryptException) {
+            $this->invalidRegistrationToken();
+        }
+
+        if (preg_match('/^driver:(\+[1-9]\d{0,3}):(\d{7,15})$/D', $phoneKey, $matches) !== 1) {
+            $this->invalidRegistrationToken();
+        }
+
+        return [
+            'phone_key' => $phoneKey,
+            'phone_code' => $matches[1],
+            'phone' => $matches[2],
+        ];
+    }
+
+    private function invalidRegistrationToken(): never
+    {
+        throw ValidationException::withMessages([
+            'registration_token' => [__('api.driver.registration_token_invalid')],
+        ]);
     }
 
     private function invalidOtp(): never

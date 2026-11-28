@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('wenshes', function (Blueprint $table) {
             $table->id();
-            $table->string('full_name');
+            $table->string('full_name')->nullable();
             $table->string('phone_code');
             $table->string('phone');
             $table->string('photo')->nullable();

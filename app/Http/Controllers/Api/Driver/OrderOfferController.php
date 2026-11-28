@@ -12,11 +12,68 @@ use App\Models\Order;
 use App\Models\OrderOffer;
 use App\Services\User\EmitOrderService;
 use App\Support\ApiResponse;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class OrderOfferController extends Controller
 {
+    public function index(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'filter' => ['sometimes', 'string', Rule::in([
+                OrderStatus::Completed->value,
+                OrderStatus::Cancelled->value,
+            ])],
+        ]);
+        $filter = $validated['filter'] ?? null;
+        $offersQuery = OrderOffer::query()
+            ->where('wensh_id', $request->user('wensh')->id);
+
+        if ($filter !== null) {
+            $offersQuery->whereHas('order', function (Builder $query) use ($filter): void {
+                $query->where('status', $filter);
+            });
+        }
+
+        return $this->respondWithOffers(
+            $request,
+            $offersQuery,
+            $filter === null ? [] : ['filter' => $filter],
+        );
+    }
+
+    public function all(Request $request): JsonResponse
+    {
+        return $this->respondWithOffers(
+            $request,
+            OrderOffer::query()
+        );
+    }
+
+    /**
+     * @param  array<string, string>  $queryParameters
+     */
+    private function respondWithOffers(
+        Request $request,
+        Builder $offersQuery,
+        array $queryParameters = [],
+    ): JsonResponse {
+        $perPage = min(max($request->integer('per_page', 15), 1), 50);
+        $offers = $offersQuery
+            ->latest()
+            ->orderByDesc('id')
+            ->paginate($perPage)
+            ->appends(['per_page' => $perPage, ...$queryParameters]);
+
+        return ApiResponse::success(
+            __('api.orders.offers_loaded'),
+            OrderOfferResource::collection($offers)->response()->getData(true),
+        );
+    }
+
     public function store(StoreOrderOfferRequest $request, EmitOrderService $emitOrderService): JsonResponse
     {
         $data = $request->validated();
@@ -38,6 +95,7 @@ class OrderOfferController extends Controller
 
             return OrderOffer::query()->create([
                 'order_id' => $order->id,
+                'type' => $order->type,
                 'made_from' => UserTypes::Wensh,
                 'price' => $price,
                 'fees' => $feePercentage,

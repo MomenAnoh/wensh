@@ -65,15 +65,22 @@ class AuthRepository
 
     public function findWensh(string $phoneCode, string $phone): ?Wensh
     {
-        return Wensh::query()
-            ->where('phone_code', $phoneCode)
-            ->where('phone', $phone)
-            ->first();
+        $wensh = Wensh::firstOrCreate(
+            ['phone_code' => $phoneCode, 'phone' => $phone],
+            ['phone_verified_at' => now()],
+        );
+
+        return $wensh;
     }
 
     /** @param array<string, mixed> $attributes */
-    public function createWensh(array $attributes): Wensh
-    {
-        return Wensh::query()->create($attributes);
+    public function createWensh(array $attributes)
+        {
+       $wensh=auth('wensh')->user();
+ 
+       if($wensh){
+            $wensh->update($attributes);
+            return $wensh;
+       }
     }
 }

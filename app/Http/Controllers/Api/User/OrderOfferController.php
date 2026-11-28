@@ -50,6 +50,7 @@ class OrderOfferController extends Controller
 
             return OrderOffer::query()->create([
                 'order_id' => $order->id,
+                'type' => $order->type,
                 'made_from' => UserTypes::User,
                 'price' => $price,
                 'fees' => $feePercentage,

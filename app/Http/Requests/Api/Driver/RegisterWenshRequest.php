@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Api\Driver;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class RegisterWenshRequest extends FormRequest
 {
@@ -21,13 +20,7 @@ class RegisterWenshRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'phone_code' => ['required', 'string', 'regex:/^\+[1-9]\d{0,3}$/'],
-            'phone' => [
-                'required',
-                'string',
-                'regex:/^\d{7,15}$/',
-                Rule::unique('wenshes', 'phone')->where(fn ($query) => $query->where('phone_code', $this->input('phone_code'))),
-            ],
+    
             'full_name' => ['required', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255', 'unique:wenshes,email'],
             'photo' => ['required', 'image', 'mimes:jpg,jpeg,png', 'extensions:jpg,jpeg,png', 'max:5120'],
@@ -41,8 +34,7 @@ class RegisterWenshRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'phone_code' => __('api.attributes.phone_code'),
-            'phone' => __('api.attributes.phone'),
+            'registration_token' => __('api.driver.attributes.registration_token'),
             'full_name' => __('api.attributes.name'),
             'email' => __('api.attributes.email'),
             'photo' => __('api.attributes.profile_photo'),

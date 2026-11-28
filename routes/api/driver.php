@@ -11,18 +11,19 @@ Route::middleware(SetApiLocale::class)
     ->name('api.v1.driver.')
     ->group(function (): void {
         Route::prefix('auth')->name('auth.')->group(function (): void {
-            Route::post('/otp/send', [AuthController::class, 'sendOtp'])
-                ->middleware('throttle:10,1')->name('otp.send');
-            Route::post('/otp/verify', [AuthController::class, 'verifyOtp'])
-                ->middleware('throttle:10,1')->name('otp.verify');
-            Route::post('/register', [AuthController::class, 'register'])->name('register');
-            Route::middleware('auth:wensh')->get('/status', [AuthController::class, 'status'])->name('status');
+            Route::post('/otp/send', [AuthController::class, 'sendOtp'])->middleware('throttle:10,1')->name('otp.send');
+            Route::post('/otp/verify', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,1')->name('otp.verify');
+            Route::middleware('wensh_auth')->group(function (): void {
+                Route::post('/register', [AuthController::class, 'register'])->name('register');
+                Route::get('/status', [AuthController::class, 'status'])->name('status');
+            });
         });
 
-        Route::middleware(['auth:wensh', EnsureWenshApproved::class])->group(function (): void {
-            Route::post('/offers', [OrderOfferController::class, 'store'])
-                ->name('offers.store');
-            Route::patch('/offers/{offer}/accept', [OrderOfferController::class, 'accept'])
-                ->name('offers.accept');
+        Route::middleware('wensh_approved')->group(function (): void {
+
+            Route::get('/offers', [OrderOfferController::class, 'index'])->name('offers.index');
+            Route::get('/offers/all', [OrderOfferController::class, 'all'])->name('offers.all');
+            Route::post('/offers', [OrderOfferController::class, 'store'])->name('offers.store');
+            Route::patch('/offers/{offer}/accept', [OrderOfferController::class, 'accept'])->name('offers.accept');
         });
     });
