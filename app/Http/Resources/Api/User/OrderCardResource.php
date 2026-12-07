@@ -16,7 +16,7 @@ class OrderCardResource extends JsonResource
     {
         return [
             'id' => $this->getKey(),
-            'price' => $this->final_price,
+            'price' => $this->driver_price,
             'date' => ($this->scheduled_day ?? $this->created_at)->toDateString(),
             'time' => $this->scheduled_time !== null
                 ? substr($this->scheduled_time, 0, 5)

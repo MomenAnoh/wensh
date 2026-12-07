@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\ContentManagementController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LocaleController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\WenshReviewController;
 use App\Http\Controllers\PaymentSimulatorController;
 use App\Http\Middleware\SetAdminLocale;
@@ -39,6 +41,10 @@ Route::prefix('admin')->name('admin.')->middleware(SetAdminLocale::class)->group
         Route::post('/content/complaint-types', [ContentManagementController::class, 'storeComplaintType'])->name('content.complaint-types.store');
         Route::put('/content/complaint-types/{complaintType}', [ContentManagementController::class, 'updateComplaintType'])->name('content.complaint-types.update');
         Route::delete('/content/complaint-types/{complaintType}', [ContentManagementController::class, 'destroyComplaintType'])->name('content.complaint-types.destroy');
+        Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
+        Route::get('/orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
+        Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
+        Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
         Route::get('/drivers', [DashboardController::class, 'drivers'])->name('drivers.index');
         Route::get('/drivers/{wensh}/documents/{document}', [WenshReviewController::class, 'document'])
             ->whereIn('document', ['license', 'truck'])

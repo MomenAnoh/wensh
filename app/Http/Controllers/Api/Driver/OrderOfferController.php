@@ -7,10 +7,13 @@ use App\Enums\OrderStatus;
 use App\Enums\UserTypes;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\Driver\StoreOrderOfferRequest;
+use App\Http\Resources\Api\User\OrderOfferDetailsResource;
 use App\Http\Resources\Api\User\OrderOfferResource;
 use App\Models\Order;
 use App\Models\OrderOffer;
+use App\Services\OfferAcceptanceService;
 use App\Services\User\EmitOrderService;
+use App\Services\User\OrderService;
 use App\Support\ApiResponse;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -53,6 +56,31 @@ class OrderOfferController extends Controller
         );
     }
 
+    public function show(Request $request, int $offer, OrderService $orderService): JsonResponse
+    {
+        $wenshId = $request->user('wensh')->getKey();
+        $offer = OrderOffer::query()
+            ->with('order')
+            ->where(function (Builder $query) use ($wenshId): void {
+                $query->where('wensh_id', $wenshId)
+                    ->orWhereNull('wensh_id');
+            })
+            ->findOrFail($offer);
+
+        $order = $offer->order;
+        $distanceKm = $orderService->calculateDistance(
+            (float) $order->from_latitude,
+            (float) $order->from_longitude,
+            (float) $order->to_latitude,
+            (float) $order->to_longitude,
+        );
+
+        return ApiResponse::success(
+            __('api.orders.offer_loaded'),
+            (new OrderOfferDetailsResource($offer, $distanceKm))->resolve($request),
+        );
+    }
+
     /**
      * @param  array<string, string>  $queryParameters
      */
@@ -91,7 +119,7 @@ class OrderOfferController extends Controller
 
             $price = (float) $data['price'];
             $feePercentage = (float) $order->app_fee;
-            $totalPrice = round($price + ($price * $feePercentage / 100), 2);
+            $driverPrice = round($price + ($price * $feePercentage / 100), 2);
 
             return OrderOffer::query()->create([
                 'order_id' => $order->id,
@@ -99,7 +127,7 @@ class OrderOfferController extends Controller
                 'made_from' => UserTypes::Wensh,
                 'price' => $price,
                 'fees' => $feePercentage,
-                'total_price' => $totalPrice,
+                'driver_price' => $driverPrice,
                 'status' => OfferStatus::Pending,
                 'user_id' => $order->user_id,
                 'wensh_id' => $wenshId,
@@ -119,9 +147,14 @@ class OrderOfferController extends Controller
         );
     }
 
-    public function accept(OrderOffer $offer, EmitOrderService $emitOrderService): JsonResponse
-    {
-        $acceptedOffer = DB::transaction(function () use ($offer): ?OrderOffer {
+    public function accept(
+        OrderOffer $offer,
+        EmitOrderService $emitOrderService,
+        OfferAcceptanceService $offerAcceptanceService,
+    ): JsonResponse {
+        $wenshId = auth('wensh')->id();
+
+        $acceptedOffer = DB::transaction(function () use ($offer, $wenshId, $offerAcceptanceService): ?OrderOffer {
             $lockedOffer = OrderOffer::query()
                 ->whereKey($offer->getKey())
                 ->lockForUpdate()
@@ -132,29 +165,12 @@ class OrderOfferController extends Controller
                 $lockedOffer->made_from !== UserTypes::User ||
                 $lockedOffer->status !== OfferStatus::Pending ||
                 $order->status !== OrderStatus::Pending ||
-                ($lockedOffer->wensh_id !== null && $lockedOffer->wensh_id !== auth('wensh')->id())
+                ($lockedOffer->wensh_id !== null && $lockedOffer->wensh_id !== $wenshId)
             ) {
                 return null;
             }
 
-            $lockedOffer->update([
-                'status' => OfferStatus::Accepted,
-                'wensh_id' => auth('wensh')->id(),
-            ]);
-            $order->update([
-                'status' => OrderStatus::Accepted,
-                'price' => $lockedOffer->price,
-                'app_fee' => $lockedOffer->fees,
-                'final_price' => $lockedOffer->total_price,
-            ]);
-
-            OrderOffer::query()
-                ->where('order_id', $order->id)
-                ->where('id', '!=', $lockedOffer->getKey())
-                ->where('status', OfferStatus::Pending)
-                ->update(['status' => OfferStatus::Rejected]);
-
-            return $lockedOffer->fresh();
+            return $offerAcceptanceService->accept($lockedOffer, $order, $wenshId);
         });
 
         if ($acceptedOffer === null) {
@@ -163,14 +179,11 @@ class OrderOfferController extends Controller
 
         $emitOrderService->emitOfferAccepted($acceptedOffer);
 
-        return ApiResponse::success(__('api.orders.accepted'), [
-            'offer_id' => $acceptedOffer->id,
-            'order_id' => $acceptedOffer->order_id,
-            'offer_status' => $acceptedOffer->status,
-            'order_status' => OrderStatus::Accepted,
-            'price' => $acceptedOffer->price,
-            'fees' => $acceptedOffer->fees,
-            'total_price' => $acceptedOffer->total_price,
-        ]);
+        return ApiResponse::success(
+            $acceptedOffer->status === OfferStatus::Accepted
+                ? __('api.orders.accepted')
+                : __('api.orders.accepted_pending_payment'),
+            $offerAcceptanceService->summary($acceptedOffer),
+        );
     }
 }

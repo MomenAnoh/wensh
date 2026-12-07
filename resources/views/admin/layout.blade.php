@@ -37,13 +37,14 @@
     <!-- Title -->
     <title>@yield('title', __('admin.dashboard_title'))</title>
     @vite(['resources/metis/scripts/main.js'])
+    @stack('styles')
     
     <!-- Theme Color -->
     <meta name="theme-color" content="#2563eb">
     
 </head>
 
-<body data-locale="{{ app()->getLocale() }}" data-page="@yield('page', 'dashboard')" data-search-dashboard="{{ __('admin.dashboard') }}" data-search-drivers="{{ __('admin.drivers') }}" data-search-type="{{ __('admin.page_type') }}" data-search-placeholder="{{ __('admin.search_placeholder') }}" data-dashboard-url="{{ route('admin.dashboard') }}" data-drivers-url="{{ route('admin.drivers.index') }}" class="admin-layout">
+<body data-locale="{{ app()->getLocale() }}" data-page="@yield('page', 'dashboard')" data-search-dashboard="{{ __('admin.dashboard') }}" data-search-drivers="{{ __('admin.drivers') }}" data-search-type="{{ __('admin.page_type') }}" data-search-placeholder="{{ __('admin.search_placeholder') }}" data-dashboard-url="{{ route('admin.dashboard') }}" data-drivers-url="{{ route('admin.drivers.index') }}" data-ajax-error="{{ __('admin.ajax_error') }}" class="admin-layout">
     <a href="#main-content" class="skip-link">{{ __('admin.skip_to_content') }}</a>
     <!-- Loading Screen -->
     <div id="loading-screen" class="loading-screen">
@@ -65,7 +66,8 @@
                 <div class="container-fluid">
                     <!-- Logo/Brand - Now first on the left -->
                     <a class="navbar-brand d-flex align-items-center" href="{{ route('admin.dashboard') }}">
-                        <img src="{{ asset('metis/assets/images/logo.svg') }}" alt="Logo" height="32" class="d-inline-block align-text-top me-2">
+                        @php($appLogo = \App\Models\Setting::query()->value('logo'))
+                        <img src="{{ $appLogo ? \Illuminate\Support\Facades\Storage::disk('public')->url($appLogo) : asset('metis/assets/images/logo.svg') }}" alt="{{ __('admin.brand') }}" height="32" class="d-inline-block align-text-top me-2 rounded">
                         <span class="h4 mb-0 fw-bold text-primary-emphasis">{{ __('admin.brand') }}</span>
                     </a>
 
@@ -113,8 +115,8 @@
                                 <i class="bi bi-translate me-1"></i>{{ strtoupper(app()->getLocale()) }}
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><form method="POST" action="{{ route('admin.language.update') }}">@csrf<input type="hidden" name="locale" value="ar"><button class="dropdown-item {{ app()->getLocale() === 'ar' ? 'active' : '' }}" type="submit">العربية</button></form></li>
-                                <li><form method="POST" action="{{ route('admin.language.update') }}">@csrf<input type="hidden" name="locale" value="en"><button class="dropdown-item {{ app()->getLocale() === 'en' ? 'active' : '' }}" type="submit">English</button></form></li>
+                                <li><form method="POST" action="{{ route('admin.language.update') }}" data-ajax="false">@csrf<input type="hidden" name="locale" value="ar"><button class="dropdown-item {{ app()->getLocale() === 'ar' ? 'active' : '' }}" type="submit">العربية</button></form></li>
+                                <li><form method="POST" action="{{ route('admin.language.update') }}" data-ajax="false">@csrf<input type="hidden" name="locale" value="en"><button class="dropdown-item {{ app()->getLocale() === 'en' ? 'active' : '' }}" type="submit">English</button></form></li>
                             </ul>
                         </div>
                         <!-- User Menu -->
@@ -132,7 +134,7 @@
                                 <i class="bi bi-chevron-down ms-1"></i>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><form method="POST" action="{{ route('admin.logout') }}">@csrf<button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right me-2"></i>{{ __('admin.logout') }}</button></form></li>
+                                <li><form method="POST" action="{{ route('admin.logout') }}" data-ajax="false">@csrf<button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right me-2"></i>{{ __('admin.logout') }}</button></form></li>
                             </ul>
                         </div>
                     </div>
@@ -157,8 +159,18 @@
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}">
+                                <i class="bi bi-bag-check"></i><span>{{ __('admin.orders.title') }}</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('admin.content.*') ? 'active' : '' }}" href="{{ route('admin.content.index') }}">
                                 <i class="bi bi-file-earmark-text"></i><span>{{ __('admin.content.title') }}</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}" href="{{ route('admin.settings.index') }}">
+                                <i class="bi bi-gear"></i><span>{{ __('admin.app_settings.title') }}</span>
                             </a>
                         </li>
                     </ul>
@@ -168,10 +180,11 @@
 
         <!-- Sidebar Backdrop (mobile overlay) -->
         <div class="sidebar-backdrop" aria-hidden="true"></div>
-        <!-- Main Content -->
-        
-        @yield('content')
-
+        <!-- Main Content (swapped in place by ajax navigation) -->
+        <div id="ajax-page" class="ajax-page">
+            @yield('content')
+            @stack('scripts')
+        </div>
 
 
         <!-- Footer -->
@@ -194,7 +207,5 @@
     <div aria-live="polite" aria-atomic="true" class="position-fixed top-0 end-0 p-3" style="z-index: 11">
         <div id="toast-container"></div>
     </div>
-
-
 </body>
 </html> 

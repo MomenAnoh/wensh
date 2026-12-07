@@ -19,6 +19,7 @@ import { DashboardManager } from './components/dashboard.js';
 import { NotificationManager } from './utils/notifications.js';
 import { SidebarManager } from './components/sidebar.js';
 import { iconManager } from './utils/icon-manager.js';
+import { AjaxNavigation } from './utils/ajax-navigation.js';
 
 // Import Alpine.js for reactive components
 import Alpine from 'alpinejs';
@@ -85,6 +86,9 @@ class AdminApp {
       // Initialize Alpine.js
       this.initAlpine();
 
+      // Swap pages over fetch instead of full reloads
+      this.initAjaxNavigation();
+
       this.isInitialized = true;
 
       // Deliberately no "loaded successfully" toast here. Every one of the 21
@@ -127,9 +131,36 @@ class AdminApp {
   }
 
   // Initialize tooltips
-  initTooltipsAndPopovers() {
-    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(element => {
-      new Tooltip(element);
+  initTooltipsAndPopovers(root = document) {
+    root.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(element => {
+      Tooltip.getOrCreateInstance(element);
+    });
+  }
+
+  // Links, forms and redirects load over fetch; page components are torn down
+  // before the old content leaves and rebuilt for the new content.
+  initAjaxNavigation() {
+    this.ajaxNavigation = new AjaxNavigation({
+      onBeforeSwap: ({ partial }) => {
+        if (partial) {
+          return;
+        }
+        document.querySelectorAll('#ajax-page [data-bs-toggle="tooltip"]').forEach(element => {
+          Tooltip.getInstance(element)?.dispose();
+        });
+        this.destroy();
+      },
+      onAfterSwap: async ({ partial }) => {
+        const root = document.getElementById('ajax-page') ?? document;
+        this.initTooltipsAndPopovers(root);
+        if (!partial) {
+          await this.initPageComponents();
+          this.isInitialized = true;
+        }
+      },
+      onError: () => {
+        this.notificationManager?.error(document.body.dataset.ajaxError || 'Something went wrong.');
+      },
     });
   }
 
@@ -453,14 +484,31 @@ class AdminApp {
       },
     }));
 
-    Alpine.data('statsCounter', (initialValue = 0, increment = 1) => ({
-      value: initialValue,
-      
+    // Animates a stat from 0 up to its real value once, with an ease-out curve.
+    Alpine.data('countUp', (target = 0, duration = 1400) => ({
+      value: 0,
+
       init() {
-        // Auto-increment every 5 seconds
-        setInterval(() => {
-          this.value += Math.floor(Math.random() * increment) + 1;
-        }, 5000);
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReducedMotion || target === 0) {
+          this.value = target;
+          return;
+        }
+
+        const startedAt = performance.now();
+        const step = (now) => {
+          const progress = Math.min((now - startedAt) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          this.value = Math.round(target * eased);
+          if (progress < 1) {
+            requestAnimationFrame(step);
+          }
+        };
+        requestAnimationFrame(step);
+      },
+
+      get formatted() {
+        return this.value.toLocaleString('en-US');
       }
     }));
 

@@ -26,7 +26,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'discount',
     'app_fee',
     'price',
-    'final_price',
+    'driver_price',
 ])]
 class Order extends Model
 {
@@ -39,7 +39,7 @@ class Order extends Model
             'discount' => 'decimal:2',
             'app_fee' => 'decimal:2',
             'price' => 'decimal:2',
-            'final_price' => 'decimal:2',
+            'driver_price' => 'decimal:2',
         ];
     }
 

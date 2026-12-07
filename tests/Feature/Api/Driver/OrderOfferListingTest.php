@@ -134,7 +134,7 @@ class OrderOfferListingTest extends TestCase
             'status' => $orderStatus,
             'payment_methods' => 'cash',
             'price' => 100,
-            'final_price' => 100,
+            'driver_price' => 100,
         ]);
 
         return OrderOffer::query()->create([
@@ -143,7 +143,7 @@ class OrderOfferListingTest extends TestCase
             'made_from' => $madeFrom,
             'price' => 100,
             'fees' => 5,
-            'total_price' => 105,
+            'driver_price' => 105,
             'status' => OfferStatus::Pending,
             'user_id' => $user->id,
             'wensh_id' => $wensh->id,

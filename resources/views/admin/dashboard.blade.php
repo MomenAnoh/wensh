@@ -11,127 +11,82 @@
                 @if($errors->any())
                     <div class="alert alert-danger" role="alert">{{ $errors->first() }}</div>
                 @endif
-                <!-- Page Header -->
-                <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+                <!-- Page header -->
+                <section class="wensh-page-header d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 mb-4 animate-in" style="--i: 0">
                     <div>
-                        <h1 class="h3 mb-0">{{ __('admin.dashboard') }}</h1>
-                        <p class="text-muted mb-0">{{ __('admin.page_title') }}</p>
+                        <span class="page-date">{{ now()->translatedFormat('l، j F Y') }}</span>
+                        <h1>{{ __('admin.hero.welcome', ['name' => auth('admin')->user()->name]) }}</h1>
+                        <p class="page-summary">
+                            @if($stats['pendingDrivers'] > 0)
+                                {{ __('admin.hero.pending', ['count' => $stats['pendingDrivers']]) }}
+                            @else
+                                {{ __('admin.hero.all_clear') }}
+                            @endif
+                        </p>
                     </div>
                     <div class="d-flex gap-2 flex-shrink-0">
-                        <button type="button" class="btn btn-primary" onclick="window.location.href='{{ route('admin.drivers.index') }}'" aria-label="{{ __('admin.review_drivers') }}">
-                            <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>
-                            <span class="d-none d-sm-inline">{{ __('admin.review_drivers') }}</span>
+                        <a href="{{ route('admin.drivers.index', ['status' => 'pending']) }}" class="btn btn-primary">
+                            <i class="bi bi-person-check-fill me-2" aria-hidden="true"></i>{{ __('admin.review_drivers') }}
+                        </a>
+                        <button type="button" class="btn btn-light-outline btn-icon" onclick="window.location.reload()" data-bs-toggle="tooltip" title="{{ __('admin.refresh_data') }}" aria-label="{{ __('admin.refresh_data') }}">
+                            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
                         </button>
-                        <button type="button" class="btn btn-outline-secondary"
-                                data-bs-toggle="tooltip"
-                                title="{{ __('admin.refresh_data') }}">
-                            <i class="bi bi-arrow-clockwise icon-hover"></i>
-                        </button>
-                        <button type="button" class="btn btn-outline-secondary d-none d-sm-inline-block"
-                                data-bs-toggle="tooltip"
-                                title="{{ __('admin.export_data') }}">
-                            <i class="bi bi-download icon-hover"></i>
-                        </button>
-                        <button type="button" class="btn btn-outline-secondary d-none d-sm-inline-block"
-                                data-bs-toggle="tooltip"
-                                title="{{ __('admin.settings') }}">
-                            <i class="bi bi-gear icon-hover"></i>
-                        </button>
+                        <a href="{{ route('admin.settings.index') }}" class="btn btn-light-outline btn-icon" data-bs-toggle="tooltip" title="{{ __('admin.app_settings.title') }}" aria-label="{{ __('admin.app_settings.title') }}">
+                            <i class="bi bi-gear" aria-hidden="true"></i>
+                        </a>
                     </div>
-                </div>
+                </section>
 
-                <!-- Stats Cards with Alpine.js -->
+                <!-- Stats -->
                 <div class="row g-3 g-lg-4 mb-4">
-                    <div class="col-sm-6 col-xl-3" x-data="statsCounter({{ $stats['users'] }}, 0)">
-                        <div class="card stats-card">
-                            <div class="card-body">
-                                <div class="d-flex align-items-center">
-                                    <div class="flex-shrink-0">
-                                        <div class="stats-icon bg-primary bg-opacity-10 text-primary">
-                                            <i class="bi bi-people"></i>
+                    @foreach([
+                        ['key' => 'users', 'value' => $stats['users'], 'icon' => 'bi-people-fill', 'tone' => '', 'meta' => __('admin.stats_meta.users'), 'meta_icon' => 'bi-emoji-smile', 'url' => null],
+                        ['key' => 'drivers', 'value' => $stats['drivers'], 'icon' => 'bi-truck', 'tone' => '', 'meta' => __('admin.stats_meta.drivers', ['count' => number_format($stats['approvedDrivers'])]), 'meta_icon' => 'bi-check-circle-fill', 'url' => route('admin.drivers.index', ['status' => 'approved'])],
+                        ['key' => 'orders', 'value' => $stats['orders'], 'icon' => 'bi-bag-check', 'tone' => 'stat-orange', 'meta' => __('admin.stats_meta.orders'), 'meta_icon' => 'bi-graph-up-arrow', 'url' => null],
+                        ['key' => 'pending', 'value' => $stats['pendingDrivers'], 'icon' => 'bi-hourglass-split', 'tone' => 'stat-orange', 'meta' => $stats['pendingDrivers'] > 0 ? __('admin.stats_meta.pending') : __('admin.stats_meta.pending_clear'), 'meta_icon' => null, 'url' => route('admin.drivers.index', ['status' => 'pending'])],
+                    ] as $index => $stat)
+                        <div class="col-sm-6 col-xl-3 animate-in" style="--i: {{ $index + 1 }}">
+                            <div class="card wensh-stat {{ $stat['tone'] }}" x-data="countUp({{ $stat['value'] }})">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-start justify-content-between gap-3">
+                                        <div>
+                                            <p class="stat-label">{{ __('admin.stats.'.$stat['key']) }}</p>
+                                            <div class="stat-value" aria-live="polite"><span x-text="formatted">{{ number_format($stat['value']) }}</span></div>
                                         </div>
+                                        <div class="stat-icon flex-shrink-0" aria-hidden="true"><i class="bi {{ $stat['icon'] }}"></i></div>
                                     </div>
-                                    <div class="flex-grow-1 ms-3">
-                                        <p class="h6 mb-0 text-muted">{{ __('admin.stats.users') }}</p>
-                                        <div class="h3 mb-0" aria-live="polite" data-stat-value><span x-text="value.toLocaleString()">{{ number_format($stats['users']) }}</span></div>
-                                        <small class="text-success-emphasis">
-                                            <i class="bi bi-arrow-up"></i> +12.5%
-                                        </small>
-                                    </div>
+                                    @if($stat['url'])
+                                        <a href="{{ $stat['url'] }}" class="stat-meta">
+                                    @else
+                                        <span class="stat-meta">
+                                    @endif
+                                        @if($stat['key'] === 'pending' && $stat['value'] > 0)
+                                            <span class="status-dot" aria-hidden="true"></span>
+                                        @elseif($stat['meta_icon'])
+                                            <i class="bi {{ $stat['meta_icon'] }}" aria-hidden="true"></i>
+                                        @else
+                                            <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                                        @endif
+                                        {{ $stat['meta'] }}
+                                    @if($stat['url'])
+                                        </a>
+                                    @else
+                                        </span>
+                                    @endif
                                 </div>
                             </div>
                         </div>
-                    </div>
-
-                    <div class="col-sm-6 col-xl-3">
-                        <div class="card stats-card">
-                            <div class="card-body">
-                                <div class="d-flex align-items-center">
-                                    <div class="flex-shrink-0">
-                                        <div class="stats-icon bg-success bg-opacity-10 text-success">
-                                            <i class="bi bi-graph-up"></i>
-                                        </div>
-                                    </div>
-                                    <div class="flex-grow-1 ms-3">
-                                        <p class="h6 mb-0 text-muted">{{ __('admin.stats.drivers') }}</p>
-                                        <h3 class="mb-0">{{ number_format($stats['drivers']) }}</h3>
-                                        <small class="text-success-emphasis">
-                                            <i class="bi bi-arrow-up"></i> +8.2%
-                                        </small>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-sm-6 col-xl-3">
-                        <div class="card stats-card">
-                            <div class="card-body">
-                                <div class="d-flex align-items-center">
-                                    <div class="flex-shrink-0">
-                                        <div class="stats-icon bg-warning bg-opacity-10 text-warning">
-                                            <i class="bi bi-bag-check"></i>
-                                        </div>
-                                    </div>
-                                    <div class="flex-grow-1 ms-3">
-                                        <p class="h6 mb-0 text-muted">{{ __('admin.stats.orders') }}</p>
-                                        <h3 class="mb-0">{{ number_format($stats['orders']) }}</h3>
-                                        <small class="text-danger-emphasis">
-                                            <i class="bi bi-arrow-down"></i> -2.1%
-                                        </small>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-sm-6 col-xl-3">
-                        <div class="card stats-card">
-                            <div class="card-body">
-                                <div class="d-flex align-items-center">
-                                    <div class="flex-shrink-0">
-                                        <div class="stats-icon bg-info bg-opacity-10 text-info">
-                                            <i class="bi bi-clock-history"></i>
-                                        </div>
-                                    </div>
-                                    <div class="flex-grow-1 ms-3">
-                                        <p class="h6 mb-0 text-muted">{{ __('admin.stats.pending') }}</p>
-                                        <h3 class="mb-0">{{ number_format($stats['pendingDrivers']) }}</h3>
-                                        <small class="text-success-emphasis">
-                                            <i class="bi bi-arrow-up"></i> +5.4%
-                                        </small>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    @endforeach
                 </div>
 
 
-                <div class="card mb-4">
-                    <div class="card-header d-flex align-items-center justify-content-between">
-                        <div><h2 class="h5 card-title mb-0">{{ __('admin.application_review') }}</h2><small class="text-muted">{{ __('admin.review_hint') }}</small></div>
-                        <a class="btn btn-sm btn-outline-primary" href="{{ route('admin.drivers.index', ['status' => 'pending']) }}">{{ __('admin.all_applications') }}</a>
+                <div class="card mb-4 animate-in" style="--i: 5">
+                    <div class="card-header d-flex align-items-center justify-content-between gap-3">
+                        <div>
+                            <h2 class="h5 card-title mb-0"><span class="card-title-icon" aria-hidden="true"><i class="bi bi-person-check-fill"></i></span>{{ __('admin.application_review') }}</h2>
+                            <small class="text-muted">{{ __('admin.review_hint') }}</small>
+                        </div>
+                        <a class="btn btn-sm btn-outline-primary flex-shrink-0" href="{{ route('admin.drivers.index', ['status' => 'pending']) }}">{{ __('admin.all_applications') }}</a>
                     </div>
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
@@ -146,7 +101,7 @@
                                         <td><div class="d-flex gap-2"><form method="POST" action="{{ route('admin.drivers.approve', $driver) }}">@csrf @method('PATCH')<button class="btn btn-sm btn-success">{{ __('admin.approve') }}</button></form><details><summary class="btn btn-sm btn-outline-danger">{{ __('admin.reject') }}</summary><form method="POST" action="{{ route('admin.drivers.reject', $driver) }}" class="mt-2"><input type="hidden" name="_token" value="{{ csrf_token() }}"><input type="hidden" name="_method" value="PATCH"><input name="rejection_reason" class="form-control form-control-sm mb-2" placeholder="{{ __('admin.reject_reason_placeholder') }}" required maxlength="2000"><button class="btn btn-sm btn-danger w-100">{{ __('admin.confirm_rejection') }}</button></form></details></div></td>
                                     </tr>
                                 @empty
-                                    <tr><td colspan="6" class="text-center text-muted py-4">{{ __('admin.no_pending_drivers') }}</td></tr>
+                                    <tr><td colspan="6"><div class="empty-state"><div class="empty-icon"><i class="bi bi-check-circle" aria-hidden="true"></i></div>{{ __('admin.no_pending_drivers') }}</div></td></tr>
                                 @endforelse
                             </tbody>
                         </table>
@@ -154,11 +109,11 @@
                 </div>
 
                 <!-- Chart Section -->
-                <div class="row g-4 mb-4">
+                <div class="row g-4 mb-4 animate-in" style="--i: 6">
                     <div class="col-lg-8">
                         <div class="card">
                             <div class="card-header d-flex justify-content-between align-items-center">
-                                <h2 class="h5 card-title mb-0">{{ __('admin.revenue_overview') }}</h2>
+                                <h2 class="h5 card-title mb-0"><span class="card-title-icon" aria-hidden="true"><i class="bi bi-graph-up-arrow"></i></span>{{ __('admin.revenue_overview') }}</h2>
                                 <div class="btn-group btn-group-sm" role="group">
                                     <button type="button" class="btn btn-outline-primary active" data-chart-period="7d">{{ __('admin.period.7d') }}</button>
                                     <button type="button" class="btn btn-outline-primary" data-chart-period="30d">{{ __('admin.period.30d') }}</button>
@@ -178,7 +133,7 @@
                              stay level and the feed scrolls past the fold. -->
                         <div class="card card-fill-row">
                             <div class="card-header">
-                                <h2 class="h5 card-title mb-0">{{ __('admin.recent_activity') }}</h2>
+                                <h2 class="h5 card-title mb-0"><span class="card-title-icon" aria-hidden="true"><i class="bi bi-activity"></i></span>{{ __('admin.recent_activity') }}</h2>
                             </div>
                             <div class="card-body">
                                 <div class="activity-feed">
@@ -191,7 +146,7 @@
                                             <small class="text-muted">{{ __('admin.activity_user_detail') }}</small>
                                         </div>
                                     </div>
-                                    <div class="activity-item">
+                                    <div class="activity-item tone-green">
                                         <div class="activity-icon">
                                             <i class="bi bi-bag-check"></i>
                                         </div>
@@ -218,7 +173,7 @@
                                             <small class="text-muted">{{ __('admin.activity_report_detail') }}</small>
                                         </div>
                                     </div>
-                                    <div class="activity-item">
+                                    <div class="activity-item tone-green">
                                         <div class="activity-icon">
                                             <i class="bi bi-currency-dollar"></i>
                                         </div>
@@ -227,7 +182,7 @@
                                             <small class="text-muted">{{ __('admin.activity_payment_detail') }}</small>
                                         </div>
                                     </div>
-                                    <div class="activity-item">
+                                    <div class="activity-item tone-orange">
                                         <div class="activity-icon">
                                             <i class="bi bi-exclamation-triangle"></i>
                                         </div>
@@ -236,7 +191,7 @@
                                             <small class="text-muted">{{ __('admin.activity_maintenance_detail') }}</small>
                                         </div>
                                     </div>
-                                    <div class="activity-item">
+                                    <div class="activity-item tone-orange">
                                         <div class="activity-icon">
                                             <i class="bi bi-box"></i>
                                         </div>
@@ -261,11 +216,11 @@
                 </div>
 
                 <!-- Additional Charts Row -->
-                <div class="row g-4 mb-4">
+                <div class="row g-4 mb-4 animate-in" style="--i: 7">
                     <div class="col-lg-6">
                         <div class="card">
                             <div class="card-header">
-                                <h2 class="h5 card-title mb-0">{{ __('admin.user_growth') }}</h2>
+                                <h2 class="h5 card-title mb-0"><span class="card-title-icon" aria-hidden="true"><i class="bi bi-people"></i></span>{{ __('admin.user_growth') }}</h2>
                             </div>
                             <div class="card-body">
                                 <div id="userGrowthChart" style="min-height: 280px;"></div>
@@ -276,7 +231,7 @@
                     <div class="col-lg-6">
                         <div class="card">
                             <div class="card-header">
-                                <h2 class="h5 card-title mb-0">{{ __('admin.order_distribution') }}</h2>
+                                <h2 class="h5 card-title mb-0"><span class="card-title-icon" aria-hidden="true"><i class="bi bi-bag-check"></i></span>{{ __('admin.order_distribution') }}</h2>
                             </div>
                             <div class="card-body">
                                 <div id="orderStatusChart" style="min-height: 280px;"></div>
@@ -291,7 +246,7 @@
                     <div class="col-lg-8">
                         <div class="card">
                             <div class="card-header">
-                                <h2 class="h5 card-title mb-0">{{ __('admin.recent_orders') }}</h2>
+                                <h2 class="h5 card-title mb-0"><span class="card-title-icon" aria-hidden="true"><i class="bi bi-list-check"></i></span>{{ __('admin.recent_orders') }}</h2>
                             </div>
                             <div class="card-body">
                                 <div class="table-responsive">
@@ -318,7 +273,7 @@
                     <div class="col-lg-4">
                         <div class="card">
                             <div class="card-header">
-                                <h2 class="h5 card-title mb-0">{{ __('admin.storage_status') }}</h2>
+                                <h2 class="h5 card-title mb-0"><span class="card-title-icon" aria-hidden="true"><i class="bi bi-hdd"></i></span>{{ __('admin.storage_status') }}</h2>
                             </div>
                             <div class="card-body">
                                 <div id="storageStatusChart"></div>
@@ -332,7 +287,7 @@
                     <div class="col-12">
                         <div class="card">
                             <div class="card-header">
-                                <h2 class="h5 card-title mb-0">{{ __('admin.sales_location') }}</h2>
+                                <h2 class="h5 card-title mb-0"><span class="card-title-icon" aria-hidden="true"><i class="bi bi-geo-alt"></i></span>{{ __('admin.sales_location') }}</h2>
                             </div>
                             <div class="card-body">
                                 <div id="salesByLocationChart" style="min-height: 400px; width: 100%;"></div>

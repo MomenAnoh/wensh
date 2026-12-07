@@ -28,22 +28,22 @@
 
 /** Fixed-order categorical sequence for light surfaces. */
 const CATEGORICAL_LIGHT = [
-  '#2563eb', // blue 600
+  '#1d3461', // Wensh navy (brand, from the mobile app)
+  '#f26b38', // Wensh orange (brand accent)
   '#0d9488', // teal 600
-  '#d97706', // amber 600
-  '#7c3aed', // violet 600
-  '#db2777', // pink 600
   '#0891b2', // cyan 600
+  '#64748b', // slate 500
+  '#ca8a04', // yellow 600
 ];
 
 /** Fixed-order categorical sequence for dark surfaces — stepped, not flipped. */
 const CATEGORICAL_DARK = [
-  '#3b82f6', // blue 500
-  '#0d9488', // teal 600
-  '#d97706', // amber 600
-  '#8b5cf6', // violet 500
-  '#ec4899', // pink 500
-  '#0891b2', // cyan 600
+  '#7f9bd1', // Wensh navy, lifted for dark surfaces
+  '#f58a5c', // Wensh orange, lifted for dark surfaces
+  '#14b8a6', // teal 500
+  '#06b6d4', // cyan 500
+  '#94a3b8', // slate 400
+  '#eab308', // yellow 500
 ];
 
 /** Single-hue ramp for magnitude. Light → dark; use as many steps as needed. */

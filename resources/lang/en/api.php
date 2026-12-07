@@ -22,6 +22,9 @@ return [
         'user_loaded' => 'User data loaded successfully.',
         'verified' => 'The phone number was verified successfully.',
     ],
+    'settings' => [
+        'loaded' => 'Settings loaded successfully.',
+    ],
     'content' => [
         'loaded' => 'Content loaded successfully.',
         'not_found' => 'The requested content was not found.',
@@ -58,11 +61,15 @@ return [
     ],
     'orders' => [
         'accepted' => 'Offer accepted and order prices updated successfully.',
+        'accepted_pending_payment' => 'Offer accepted. Waiting for payment.',
         'counter_offer_sent' => 'Counter offer sent to the driver successfully.',
         'created' => 'Order created successfully.',
+        'instant' => 'Instant',
         'loaded' => 'Order data loaded successfully.',
-        'offers_loaded' => 'Wensh offers loaded successfully.',
+        'offer_loaded' => 'Offer details loaded successfully.',
         'offer_sent' => 'Offer sent to the customer successfully.',
+        'offers_loaded' => 'Wensh offers loaded successfully.',
+        'paid' => 'Offer paid successfully.',
         'price_calculated' => 'Suggested price calculated successfully.',
     ],
     'profile' => [

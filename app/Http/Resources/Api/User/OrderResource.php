@@ -30,8 +30,7 @@ class OrderResource extends JsonResource
             'payment_methods' => $this->payment_methods,
             'suggested_price' => $this->suggested_price,
             'discount' => $this->discount,
-            'app_fee' => $this->app_fee,
-            'final_price' => $this->final_price,
+            'price' => $this->price,
             'offers' => OrderOfferResource::collection($this->whenLoaded('offers')),
         ];
     }

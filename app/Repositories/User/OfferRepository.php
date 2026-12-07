@@ -14,7 +14,7 @@ class OfferRepository
     public function createOffer(
         Order $order,
         User $user,
-        float $finalPrice,
+        float $driverPrice,
         OfferStatus $status,
     ): OrderOffer {
         $price = $order->price;
@@ -27,7 +27,7 @@ class OfferRepository
             'made_from' => UserTypes::User,
             'price' => $price,
             'fees' => $fees,
-            'total_price' => round($finalPrice, 2),
+            'driver_price' => round($driverPrice, 2),
             'status' => $status,
         ]);
 

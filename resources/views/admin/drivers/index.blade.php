@@ -57,7 +57,7 @@
                         </tbody>
                     </table>
                 </div>
-                @if($drivers->hasPages())<div class="card-footer">{{ $drivers->links() }}</div>@endif
+                @if($drivers->hasPages())<div class="card-footer">{{ $drivers->onEachSide(1)->links('admin.partials.pagination') }}</div>@endif
             </div>
         </div>
     </main>

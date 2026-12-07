@@ -32,8 +32,8 @@ class OrderService
         $data['app_fee'] = $appFee;
         $suggestedPrice = $this->calcSuggestedPrice($data);
         $data['suggested_price'] = $suggestedPrice['suggested_price'];
-        $finalPrice = $data['price'] + ($data['price'] * $appFee / 100);
-        $data['final_price'] = $finalPrice;
+        $driverPrice = $data['price'] - ($data['price'] * $appFee / 100);
+        $data['driver_price'] = $driverPrice;
         $isOnlinePayment = $data['payment_methods'] === 'online';
         $data['status'] = $isOnlinePayment
             ? OrderStatus::PendingForPayed
@@ -42,7 +42,7 @@ class OrderService
         $order = $this->orderRepository->create($data);
 
         $offerStatus = $isOnlinePayment ? OfferStatus::PendingForPayed : OfferStatus::Pending;
-        $this->offerRepository->createOffer($order, $user, $finalPrice, $offerStatus);
+        $this->offerRepository->createOffer($order, $user, $driverPrice, $offerStatus);
 
         return $order->load([
             'carType',

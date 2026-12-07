@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\User\AuthController;
 use App\Http\Controllers\Api\User\CarTypeController;
 use App\Http\Controllers\Api\User\ComplaintController;
@@ -40,6 +41,7 @@ Route::middleware(SetApiLocale::class)
             Route::get('/faqs', 'faqs')->name('faqs.index');
         });
 
+        Route::get('/settings', [SettingController::class, 'show'])->name('settings.show');
         Route::get('/car-types', [CarTypeController::class, 'index'])->name('car-types.index');
         Route::get('/complaint-types', [ComplaintController::class, 'types'])->name('complaint-types.index');
 
@@ -56,6 +58,12 @@ Route::middleware(SetApiLocale::class)
                 Route::post('/', [OrderController::class, 'store'])->name('store');
                 Route::post('/offers', [OrderOfferController::class, 'storeCounterOffer'])
                     ->name('offers.store-counter');
+                Route::patch('/offers/{offer}/accept', [OrderOfferController::class, 'accept'])
+                    ->whereNumber('offer')
+                    ->name('offers.accept');
+                Route::post('/offers/{offer}/pay', [OrderOfferController::class, 'pay'])
+                    ->whereNumber('offer')
+                    ->name('offers.pay');
                 Route::post('/calc-suggested-price', [OrderController::class, 'calcSuggestedPrice'])
                     ->name('calc-suggested-price');
             });

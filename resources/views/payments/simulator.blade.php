@@ -34,7 +34,7 @@
                     </div>
                     <div class="mt-4 flex items-center justify-between gap-4 border-t border-slate-200 pt-4">
                         <span class="text-slate-600">{{ $locale === 'ar' ? 'الإجمالي' : 'Total' }}</span>
-                        <span class="text-xl font-bold tabular-nums">{{ number_format((float) $order->final_price, 2) }}</span>
+                        <span class="text-xl font-bold tabular-nums">{{ number_format((float) $order->driver_price, 2) }}</span>
                     </div>
                 </div>
 

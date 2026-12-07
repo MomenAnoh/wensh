@@ -10,9 +10,12 @@ use App\Http\Requests\Api\User\Order\StoreCounterOfferRequest;
 use App\Http\Resources\Api\User\OrderOfferResource;
 use App\Models\Order;
 use App\Models\OrderOffer;
+use App\Services\OfferAcceptanceService;
 use App\Services\User\EmitOrderService;
 use App\Support\ApiResponse;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class OrderOfferController extends Controller
@@ -46,7 +49,7 @@ class OrderOfferController extends Controller
 
             $price = (float) $data['price'];
             $feePercentage = (float) $order->app_fee;
-            $totalPrice = round($price + ($price * $feePercentage / 100), 2);
+            $driverPrice = round($price + ($price * $feePercentage / 100), 2);
 
             return OrderOffer::query()->create([
                 'order_id' => $order->id,
@@ -54,7 +57,7 @@ class OrderOfferController extends Controller
                 'made_from' => UserTypes::User,
                 'price' => $price,
                 'fees' => $feePercentage,
-                'total_price' => $totalPrice,
+                'driver_price' => $driverPrice,
                 'status' => OfferStatus::Pending,
                 'user_id' => $userId,
                 'wensh_id' => $driverOffer->wensh_id,
@@ -72,5 +75,93 @@ class OrderOfferController extends Controller
             OrderOfferResource::make($offer)->resolve($request),
             201,
         );
+    }
+
+    public function accept(
+        Request $request,
+        int $offer,
+        EmitOrderService $emitOrderService,
+        OfferAcceptanceService $offerAcceptanceService,
+    ): JsonResponse {
+        $userId = $request->user('api')->getKey();
+
+        $acceptedOffer = DB::transaction(function () use ($offer, $userId, $offerAcceptanceService): ?OrderOffer {
+            $lockedOffer = $this->findUserOfferForUpdate($offer, $userId);
+            $order = $lockedOffer->order()->lockForUpdate()->firstOrFail();
+
+            if (
+                $lockedOffer->made_from !== UserTypes::Wensh ||
+                $lockedOffer->wensh_id === null ||
+                $lockedOffer->status !== OfferStatus::Pending ||
+                $order->status !== OrderStatus::Pending
+            ) {
+                return null;
+            }
+
+            return $offerAcceptanceService->accept($lockedOffer, $order);
+        });
+
+        if ($acceptedOffer === null) {
+            return ApiResponse::error(__('api.errors.request_failed'), 422);
+        }
+
+        $emitOrderService->emitOfferAcceptedToWensh($acceptedOffer);
+
+        return ApiResponse::success(
+            $acceptedOffer->status === OfferStatus::Accepted
+                ? __('api.orders.accepted')
+                : __('api.orders.accepted_pending_payment'),
+            $offerAcceptanceService->summary($acceptedOffer),
+        );
+    }
+
+    public function pay(
+        Request $request,
+        int $offer,
+        EmitOrderService $emitOrderService,
+        OfferAcceptanceService $offerAcceptanceService,
+    ): JsonResponse {
+        $userId = $request->user('api')->getKey();
+
+        $paidOffer = DB::transaction(function () use ($offer, $userId, $offerAcceptanceService): ?OrderOffer {
+            $lockedOffer = $this->findUserOfferForUpdate($offer, $userId);
+            $order = $lockedOffer->order()->lockForUpdate()->firstOrFail();
+
+            if (
+                $lockedOffer->status !== OfferStatus::PendingForPayed ||
+                $order->status !== OrderStatus::PendingForPayed
+            ) {
+                return null;
+            }
+
+            return $offerAcceptanceService->markAsPaid($lockedOffer, $order);
+        });
+
+        if ($paidOffer === null) {
+            return ApiResponse::error(__('api.errors.request_failed'), 422);
+        }
+
+        if ($paidOffer->wensh_id !== null) {
+            $emitOrderService->emitOfferAcceptedToWensh($paidOffer);
+        }
+
+        return ApiResponse::success(
+            __('api.orders.paid'),
+            $offerAcceptanceService->summary($paidOffer),
+        );
+    }
+
+    /**
+     * Lock an offer whose order belongs to the given user, or fail with 404.
+     */
+    private function findUserOfferForUpdate(int $offerId, int $userId): OrderOffer
+    {
+        return OrderOffer::query()
+            ->whereKey($offerId)
+            ->whereHas('order', function (Builder $query) use ($userId): void {
+                $query->where('user_id', $userId);
+            })
+            ->lockForUpdate()
+            ->firstOrFail();
     }
 }
