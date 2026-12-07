@@ -53,6 +53,9 @@ Route::middleware(SetApiLocale::class)
             Route::get('/orders/{order}', [OrderController::class, 'show'])
                 ->whereNumber('order')
                 ->name('orders.show');
+            Route::get('/orders/{order}/offers', [OrderOfferController::class, 'index'])
+                ->whereNumber('order')
+                ->name('orders.offers.index');
 
             Route::prefix('order')->name('order.')->group(function (): void {
                 Route::post('/', [OrderController::class, 'store'])->name('store');
