@@ -22,7 +22,7 @@ services:
     depends_on:
       - app
 
- mysql:
+  mysql:
   image: mysql:8.4
   container_name: atlan-mysql
   restart: unless-stopped
