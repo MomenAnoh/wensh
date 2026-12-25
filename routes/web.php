@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\ContentManagementController;
+use App\Http\Controllers\Admin\CountryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LocaleController;
 use App\Http\Controllers\Admin\OrderController;
@@ -41,6 +42,13 @@ Route::prefix('admin')->name('admin.')->middleware(SetAdminLocale::class)->group
         Route::post('/content/complaint-types', [ContentManagementController::class, 'storeComplaintType'])->name('content.complaint-types.store');
         Route::put('/content/complaint-types/{complaintType}', [ContentManagementController::class, 'updateComplaintType'])->name('content.complaint-types.update');
         Route::delete('/content/complaint-types/{complaintType}', [ContentManagementController::class, 'destroyComplaintType'])->name('content.complaint-types.destroy');
+        Route::get('/countries', [CountryController::class, 'index'])->name('countries.index');
+        Route::get('/countries/create', [CountryController::class, 'create'])->name('countries.create');
+        Route::post('/countries', [CountryController::class, 'store'])->name('countries.store');
+        Route::get('/countries/{country}/edit', [CountryController::class, 'edit'])->whereNumber('country')->name('countries.edit');
+        Route::put('/countries/{country}', [CountryController::class, 'update'])->whereNumber('country')->name('countries.update');
+        Route::patch('/countries/{country}/toggle-status', [CountryController::class, 'toggleStatus'])->whereNumber('country')->name('countries.toggle-status');
+        Route::delete('/countries/{country}', [CountryController::class, 'destroy'])->whereNumber('country')->name('countries.destroy');
         Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
         Route::get('/orders/{order}', [OrderController::class, 'show'])->whereNumber('order')->name('orders.show');
         Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');

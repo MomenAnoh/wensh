@@ -17,7 +17,10 @@ class AuthController extends Controller
 
     public function sendOtp(SendOtpRequest $request): JsonResponse
     {
-        $result = $this->authService->sendOtp($request->validated('phone'));
+        $result = $this->authService->sendOtp(
+            $request->validated('phone_code'),
+            $request->validated('phone'),
+        );
         $data = [
             'expires_in' => $result['expires_in'],
             'resend_after' => config('auth_otp.cooldown_seconds'),
@@ -33,6 +36,7 @@ class AuthController extends Controller
     public function verifyOtp(VerifyOtpRequest $request): JsonResponse
     {
         $result = $this->authService->verifyOtp(
+            $request->validated('phone_code'),
             $request->validated('phone'),
             $request->validated('code'),
         );

@@ -11,6 +11,7 @@ use App\Http\Resources\Api\User\OrderOfferCardResource;
 use App\Http\Resources\Api\User\OrderOfferResource;
 use App\Models\Order;
 use App\Models\OrderOffer;
+use App\Repositories\User\OfferRepository;
 use App\Services\OfferAcceptanceService;
 use App\Services\User\EmitOrderService;
 use App\Services\User\OrderService;
@@ -36,6 +37,7 @@ class OrderOfferController extends Controller
         $offers = $order->offers()
             ->with(['order', 'wensh'])
             ->where('made_from', UserTypes::Wensh)
+            ->where('status', OfferStatus::Pending)
             ->latest()
             ->orderByDesc('id')
             ->paginate($perPage)
@@ -48,36 +50,62 @@ class OrderOfferController extends Controller
         );
     }
 
+    /**
+     * List the offers exchanged between the authenticated user and one Wensh on one of the user's orders.
+     */
+    public function negotiation(
+        Request $request,
+        int $order,
+        int $wensh,
+        OfferRepository $offerRepository,
+    ): JsonResponse {
+        $order = Order::query()
+            ->whereKey($order)
+            ->where('user_id', $request->user('api')->getKey())
+            ->firstOrFail();
+
+        $perPage = min(max($request->integer('per_page', 15), 1), 50);
+        $offers = $offerRepository->negotiationOffers($order->id, $wensh)
+            ->latest()
+            ->orderByDesc('id')
+            ->paginate($perPage)
+            ->appends(['per_page' => $perPage]);
+
+        return ApiResponse::success(
+            __('api.orders.offers_loaded'),
+            OrderOfferResource::collection($offers)->response()->getData(true),
+        );
+    }
+
+    /**
+     * Reply to one Wensh's offer with a new price; only that Wensh receives it.
+     */
     public function storeCounterOffer(
         StoreCounterOfferRequest $request,
         EmitOrderService $emitOrderService,
+        OfferRepository $offerRepository,
     ): JsonResponse {
         $data = $request->validated();
-        $userId = $request->user('api')->id;
+        $userId = $request->user('api')->getKey();
 
-        $offer = DB::transaction(function () use ($data, $userId): ?OrderOffer {
-            $order = Order::query()
-                ->whereKey($data['order_id'])
-                ->where('user_id', $userId)
-                ->lockForUpdate()
-                ->firstOrFail();
+        $offer = DB::transaction(function () use ($data, $userId, $offerRepository): ?OrderOffer {
+            $wenshOffer = $this->findUserOfferForUpdate((int) $data['offer_id'], $userId);
+            $order = $wenshOffer->order()->lockForUpdate()->firstOrFail();
 
-            if ($order->status !== OrderStatus::Pending) {
-                return null;
-            }
-
-            $driverOffer = $order->offers()
-                ->where('made_from', UserTypes::Wensh)
-                ->orderByDesc('id')
-                ->first();
-
-            if ($driverOffer?->wensh_id === null) {
+            if (
+                $wenshOffer->made_from !== UserTypes::Wensh ||
+                $wenshOffer->wensh_id === null ||
+                $wenshOffer->status !== OfferStatus::Pending ||
+                $order->status !== OrderStatus::Pending
+            ) {
                 return null;
             }
 
             $price = (float) $data['price'];
             $feePercentage = (float) $order->app_fee;
             $driverPrice = round($price + ($price * $feePercentage / 100), 2);
+
+            $offerRepository->rejectPendingNegotiationOffers($order->id, $wenshOffer->wensh_id);
 
             return OrderOffer::query()->create([
                 'order_id' => $order->id,
@@ -88,7 +116,7 @@ class OrderOfferController extends Controller
                 'driver_price' => $driverPrice,
                 'status' => OfferStatus::Pending,
                 'user_id' => $userId,
-                'wensh_id' => $driverOffer->wensh_id,
+                'wensh_id' => $wenshOffer->wensh_id,
             ]);
         });
 

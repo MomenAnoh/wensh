@@ -98,7 +98,7 @@
                     <div class="card-body">
                         <div class="fw-bold mb-1">{{ $order->user?->name ?? '—' }}</div>
                         @if($order->user?->phone)
-                            <div class="small text-muted"><i class="bi bi-telephone me-1" aria-hidden="true"></i><span dir="ltr">{{ $order->user->phone }}</span></div>
+                            <div class="small text-muted"><i class="bi bi-telephone me-1" aria-hidden="true"></i><span dir="ltr">{{ $order->user->phone_code }} {{ $order->user->phone }}</span></div>
                         @endif
                         @if($order->user?->email)
                             <div class="small text-muted"><i class="bi bi-envelope me-1" aria-hidden="true"></i>{{ $order->user->email }}</div>

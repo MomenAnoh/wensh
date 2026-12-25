@@ -15,7 +15,7 @@ class OrderRepository
     public function paginate(array $filters, int $perPage = 15): LengthAwarePaginator
     {
         $query = Order::query()
-            ->with(['user:id,name,phone', 'carType:id,name_ar,name_en'])
+            ->with(['user:id,name,phone_code,phone', 'carType:id,name_ar,name_en'])
             ->withCount('offers');
 
         $this->applyFilters($query, $filters);
@@ -42,7 +42,7 @@ class OrderRepository
         return $order->load([
             'user',
             'carType',
-            'offers' => fn ($query) => $query->with(['user:id,name,phone', 'wensh'])->oldest(),
+            'offers' => fn ($query) => $query->with(['user:id,name,phone_code,phone', 'wensh'])->oldest(),
         ]);
     }
 

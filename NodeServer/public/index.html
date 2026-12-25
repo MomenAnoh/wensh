@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f5f7fb">
-    <title>العروض الواردة</title>
+    <title>محاكي التفاوض</title>
     <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -21,9 +21,9 @@
         </header>
 
         <section class="intro">
-            <p class="eyebrow">مركز العروض</p>
-            <h1>العروض الواردة</h1>
-            <p class="intro-copy">تظهر هنا العروض التي تصل مباشرة من السيرفر.</p>
+            <p class="eyebrow">محاكي التفاوض</p>
+            <h1>التفاوض على السعر</h1>
+            <p class="intro-copy">كل تفاوض بين المستخدم وونش على طلب يظهر كمحادثة مستقلة. افتح الصفحة مرتين: مرة كمستخدم ومرة كونش.</p>
         </section>
 
         <section class="panel" aria-labelledby="offers-title">
@@ -36,15 +36,34 @@
                 <label id="room-id-label" for="user-id">معرف المستخدم</label>
                 <div class="room-controls">
                     <input id="user-id" name="user-id" type="text" inputmode="numeric" autocomplete="off" placeholder="مثال: 12" required>
-                    <button type="submit" id="connect-button">اتصال وعرض العروض</button>
                 </div>
-                <p class="form-hint">سيتم الاستماع إلى الغرفة الخاصة بالمستخدم على السيرفر.</p>
+
+                <label class="field-gap" for="api-url">رابط الـ API</label>
+                <div class="room-controls">
+                    <input id="api-url" name="api-url" type="url" autocomplete="off" value="http://localhost:8000/api/v1" required>
+                </div>
+
+                <label class="field-gap" for="api-token">التوكن (Bearer)</label>
+                <div class="room-controls">
+                    <input id="api-token" name="api-token" type="text" autocomplete="off" placeholder="توكن المستخدم أو الونش" required>
+                    <button type="submit" id="connect-button">اتصال</button>
+                </div>
+                <p class="form-hint">بيتحفظوا في المتصفح. التوكن لازم يكون لنفس نوع الحساب.</p>
+
+                <div class="load-offers" id="load-offers" hidden>
+                    <label for="order-id">تحميل عروض السواقين المفتوحة على طلب</label>
+                    <div class="room-controls">
+                        <input id="order-id" type="text" inputmode="numeric" autocomplete="off" placeholder="رقم الطلب">
+                        <button type="button" id="load-offers-button">تحميل العروض</button>
+                    </div>
+                </div>
+                <p class="form-error" id="form-error" hidden></p>
             </form>
 
             <div class="offers-heading">
                 <div>
-                    <h2 id="offers-title">العروض</h2>
-                    <p id="room-label">أدخل معرف المستخدم لبدء الاستماع.</p>
+                    <h2 id="offers-title">المفاوضات</h2>
+                    <p id="room-label">أدخل بيانات الحساب لبدء الاستماع.</p>
                 </div>
                 <span class="offer-count" id="offer-count">0</span>
             </div>
@@ -53,7 +72,7 @@
                 <div class="empty-state" id="empty-state">
                     <span class="empty-icon" aria-hidden="true">↙</span>
                     <strong>بانتظار أول عرض</strong>
-                    <span>ستظهر العروض الجديدة هنا فور وصولها.</span>
+                    <span>كل تفاوض هيظهر هنا كمحادثة أول ما يوصل عرض.</span>
                 </div>
             </div>
         </section>
@@ -65,7 +84,7 @@
             <button class="payment-modal-dismiss" id="payment-modal-dismiss" type="button" aria-label="إغلاق">×</button>
             <span class="payment-modal-icon" aria-hidden="true">✓</span>
             <p class="payment-modal-eyebrow">تم قبول العرض</p>
-            <h2 id="payment-modal-title">الونش قبل طلبك</h2>
+            <h2 id="payment-modal-title">تم الاتفاق على السعر</h2>
             <p class="payment-modal-order" id="payment-modal-order"></p>
 
             <dl class="payment-breakdown">
@@ -78,7 +97,7 @@
                     <dd id="payment-modal-fees">—</dd>
                 </div>
                 <div class="payment-total">
-                    <dt>الإجمالي</dt>
+                    <dt>سعر الونش</dt>
                     <dd id="payment-modal-total">—</dd>
                 </div>
             </dl>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\CountryController;
 use App\Http\Controllers\Api\Driver\AuthController;
 use App\Http\Controllers\Api\Driver\ComplaintController;
 use App\Http\Controllers\Api\Driver\ContentController;
@@ -28,6 +29,7 @@ Route::middleware(SetApiLocale::class)
             Route::get('/faqs', 'faqs')->name('faqs.index');
         });
         Route::get('/settings', [SettingController::class, 'show'])->name('settings.show');
+        Route::get('/countries', [CountryController::class, 'index'])->name('countries.index');
         Route::get('/complaint-types', [ComplaintController::class, 'types'])->name('complaint-types.index');
         Route::middleware(['wensh_auth', 'throttle:10,1'])
             ->post('/complaints', [ComplaintController::class, 'store'])
@@ -40,6 +42,9 @@ Route::middleware(SetApiLocale::class)
             Route::get('/offers/{offer}', [OrderOfferController::class, 'show'])
                 ->whereNumber('offer')
                 ->name('offers.show');
+            Route::get('/orders/{order}/offers', [OrderOfferController::class, 'negotiation'])
+                ->whereNumber('order')
+                ->name('orders.offers.index');
             Route::post('/offers', [OrderOfferController::class, 'store'])->name('offers.store');
             Route::patch('/offers/{offer}/accept', [OrderOfferController::class, 'accept'])->name('offers.accept');
         });

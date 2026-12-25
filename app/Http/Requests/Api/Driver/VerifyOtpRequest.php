@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api\Driver;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class VerifyOtpRequest extends FormRequest
 {
@@ -20,7 +21,7 @@ class VerifyOtpRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'phone_code' => ['required', 'string', 'regex:/^\+[1-9]\d{0,3}$/'],
+            'phone_code' => ['required', 'string', Rule::exists('countries', 'phone_code')->where('is_active', true)],
             'phone' => ['required', 'string', 'regex:/^\d{7,15}$/'],
             'code' => ['required', 'string', 'digits:6'],
         ];

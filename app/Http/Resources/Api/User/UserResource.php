@@ -16,6 +16,7 @@ class UserResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'phone_code' => $this->phone_code,
             'phone' => $this->phone,
             'phone_verified_at' => $this->phone_verified_at?->toISOString(),
             'name' => $this->name,

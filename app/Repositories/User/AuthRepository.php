@@ -8,10 +8,10 @@ use Illuminate\Support\Carbon;
 
 class AuthRepository
 {
-    public function createOtpChallenge(string $phone, string $codeHash, Carbon $expiresAt): OtpChallenge
+    public function createOtpChallenge(string $phoneKey, string $codeHash, Carbon $expiresAt): OtpChallenge
     {
         return OtpChallenge::query()->updateOrCreate(
-            ['phone' => $phone],
+            ['phone' => $phoneKey],
             [
                 'code_hash' => $codeHash,
                 'expires_at' => $expiresAt,
@@ -21,9 +21,9 @@ class AuthRepository
         );
     }
 
-    public function findOtpChallenge(string $phone): ?OtpChallenge
+    public function findOtpChallenge(string $phoneKey): ?OtpChallenge
     {
-        return OtpChallenge::query()->where('phone', $phone)->first();
+        return OtpChallenge::query()->where('phone', $phoneKey)->first();
     }
 
     public function incrementAttempts(OtpChallenge $challenge): void
@@ -42,10 +42,10 @@ class AuthRepository
             ]) === 1;
     }
 
-    public function findOrCreateVerifiedUser(string $phone): User
+    public function findOrCreateVerifiedUser(string $phoneCode, string $phone): User
     {
         $user = User::withTrashed()->firstOrCreate(
-            ['phone' => $phone],
+            ['phone_code' => $phoneCode, 'phone' => $phone],
             ['phone_verified_at' => now()],
         );
 

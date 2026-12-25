@@ -169,6 +169,11 @@
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.countries.*') ? 'active' : '' }}" href="{{ route('admin.countries.index') }}">
+                                <i class="bi bi-globe2"></i><span>{{ __('admin.countries.title') }}</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}" href="{{ route('admin.settings.index') }}">
                                 <i class="bi bi-gear"></i><span>{{ __('admin.app_settings.title') }}</span>
                             </a>

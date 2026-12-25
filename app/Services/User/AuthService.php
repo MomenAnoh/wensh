@@ -18,9 +18,10 @@ class AuthService
     /**
      * @return array{expires_in: int, otp: string|null}
      */
-    public function sendOtp(string $phone): array
+    public function sendOtp(string $phoneCode, string $phone): array
     {
-        $rateLimitKey = 'otp-send:'.hash('sha256', $phone);
+        $phoneKey = $this->phoneKey($phoneCode, $phone);
+        $rateLimitKey = 'otp-send:'.hash('sha256', $phoneKey);
         $cooldownSeconds = (int) config('auth_otp.cooldown_seconds');
 
         if (RateLimiter::tooManyAttempts($rateLimitKey, 1)) {
@@ -29,9 +30,9 @@ class AuthService
 
         $code = (string) config('auth_otp.fixed_code');
         RateLimiter::hit($rateLimitKey, $cooldownSeconds);
-        $this->otpDeliveryService->deliver($phone, $code);
+        $this->otpDeliveryService->deliver($phoneCode.$phone, $code);
         $this->authRepository->createOtpChallenge(
-            $phone,
+            $phoneKey,
             Hash::make($code),
             now()->addSeconds((int) config('auth_otp.expires_in')),
         );
@@ -45,9 +46,9 @@ class AuthService
     /**
      * @return array{token: string, user: User}
      */
-    public function verifyOtp(string $phone, string $code): array
+    public function verifyOtp(string $phoneCode, string $phone, string $code): array
     {
-        $challenge = $this->authRepository->findOtpChallenge($phone);
+        $challenge = $this->authRepository->findOtpChallenge($this->phoneKey($phoneCode, $phone));
 
         if (
             $challenge === null
@@ -68,12 +69,17 @@ class AuthService
             $this->invalidOtp();
         }
 
-        $user = $this->authRepository->findOrCreateVerifiedUser($phone);
+        $user = $this->authRepository->findOrCreateVerifiedUser($phoneCode, $phone);
 
         return [
             'token' => auth('api')->login($user),
             'user' => $user,
         ];
+    }
+
+    private function phoneKey(string $phoneCode, string $phone): string
+    {
+        return 'user:'.$phoneCode.':'.$phone;
     }
 
     private function invalidOtp(): never

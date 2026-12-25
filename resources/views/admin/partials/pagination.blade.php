@@ -1,4 +1,4 @@
-@if ($paginator->hasPages())
+@if ($paginator->hasPages() || (($alwaysShow ?? false) && $paginator->total() > 0))
     <nav class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-2" aria-label="{{ __('admin.pagination.label') }}">
         <p class="small text-muted mb-0">
             {{ __('admin.pagination.summary', ['first' => $paginator->firstItem(), 'last' => $paginator->lastItem(), 'total' => number_format($paginator->total())]) }}

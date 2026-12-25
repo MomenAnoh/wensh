@@ -4,6 +4,7 @@ return [
     'boolean' => 'يجب أن تكون قيمة :attribute صحيحة أو خاطئة.',
     'digits' => 'يجب أن يتكون :attribute من :digits أرقام.',
     'email' => 'يجب أن يكون :attribute عنوان بريد إلكتروني صحيحًا.',
+    'exists' => 'قيمة :attribute غير متاحة.',
     'image' => 'يجب أن تكون :attribute صورة.',
     'max' => [
         'file' => 'يجب ألا يتجاوز حجم :attribute :max كيلوبايت.',

@@ -163,7 +163,7 @@
                                     </td>
                                     <td>
                                         <div class="fw-semibold">{{ $order->user?->name ?? '—' }}</div>
-                                        <div class="small text-muted" dir="ltr">{{ $order->user?->phone }}</div>
+                                        <div class="small text-muted" dir="ltr">{{ $order->user?->phone_code }} {{ $order->user?->phone }}</div>
                                     </td>
                                     <td class="route-cell">
                                         <div class="route-line"><span class="route-dot route-dot-from" aria-hidden="true"></span><span class="text-truncate" title="{{ $order->from_address }}">{{ $order->from_address ?: __('admin.orders.from') }}</span></div>

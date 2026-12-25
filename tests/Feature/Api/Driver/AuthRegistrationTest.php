@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Api\Driver;
 
+use App\Models\Country;
 use App\Models\OtpChallenge;
 use App\Models\Wensh;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -12,6 +13,13 @@ use Tests\TestCase;
 class AuthRegistrationTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Country::factory()->egypt()->create();
+    }
 
     public function test_new_wensh_can_register_without_resubmitting_the_verified_phone(): void
     {

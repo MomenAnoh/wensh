@@ -18,7 +18,7 @@ class StoreCounterOfferRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'order_id' => ['required', 'integer'],
+            'offer_id' => ['required', 'integer'],
             'price' => ['required', 'numeric', 'min:0.01'],
         ];
     }

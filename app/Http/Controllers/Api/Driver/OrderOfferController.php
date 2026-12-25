@@ -11,6 +11,7 @@ use App\Http\Resources\Api\User\OrderOfferDetailsResource;
 use App\Http\Resources\Api\User\OrderOfferResource;
 use App\Models\Order;
 use App\Models\OrderOffer;
+use App\Repositories\User\OfferRepository;
 use App\Services\OfferAcceptanceService;
 use App\Services\User\EmitOrderService;
 use App\Services\User\OrderService;
@@ -82,6 +83,19 @@ class OrderOfferController extends Controller
     }
 
     /**
+     * List the offers exchanged between the authenticated Wensh and the order's user.
+     */
+    public function negotiation(Request $request, int $order, OfferRepository $offerRepository): JsonResponse
+    {
+        $order = Order::query()->findOrFail($order);
+
+        return $this->respondWithOffers(
+            $request,
+            $offerRepository->negotiationOffers($order->id, $request->user('wensh')->getKey()),
+        );
+    }
+
+    /**
      * @param  array<string, string>  $queryParameters
      */
     private function respondWithOffers(
@@ -102,12 +116,18 @@ class OrderOfferController extends Controller
         );
     }
 
-    public function store(StoreOrderOfferRequest $request, EmitOrderService $emitOrderService): JsonResponse
-    {
+    /**
+     * Send a price to the order's user; it replaces this Wensh's previous open price in the negotiation.
+     */
+    public function store(
+        StoreOrderOfferRequest $request,
+        EmitOrderService $emitOrderService,
+        OfferRepository $offerRepository,
+    ): JsonResponse {
         $data = $request->validated();
         $wenshId = $request->user('wensh')->id;
 
-        $offer = DB::transaction(function () use ($data, $wenshId): ?OrderOffer {
+        $offer = DB::transaction(function () use ($data, $wenshId, $offerRepository): ?OrderOffer {
             $order = Order::query()
                 ->whereKey($data['order_id'])
                 ->lockForUpdate()
@@ -120,6 +140,8 @@ class OrderOfferController extends Controller
             $price = (float) $data['price'];
             $feePercentage = (float) $order->app_fee;
             $driverPrice = round($price + ($price * $feePercentage / 100), 2);
+
+            $offerRepository->rejectPendingNegotiationOffers($order->id, $wenshId);
 
             return OrderOffer::query()->create([
                 'order_id' => $order->id,

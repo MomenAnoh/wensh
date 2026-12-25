@@ -4,6 +4,7 @@ return [
     'boolean' => 'The :attribute field must be true or false.',
     'digits' => 'The :attribute field must be :digits digits.',
     'email' => 'The :attribute field must be a valid email address.',
+    'exists' => 'The selected :attribute is not available.',
     'image' => 'The :attribute field must be an image.',
     'max' => [
         'file' => 'The :attribute field must not be greater than :max kilobytes.',

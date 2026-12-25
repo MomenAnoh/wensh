@@ -34,29 +34,20 @@ io.on('connection', (socket) => {
 
 app.post('/send-event', (req, res) => {
   console.log('Received request to send event:', req.body);
-    const { wensh_ids, event, data,room } = req.body;
+    const { wensh_ids, event, data, room } = req.body;
 
-    if(event == 'receive_offer'){
-    if (!wensh_ids?.length || !event) {
-            return res.status(400).json({
-                success: false,
-                message: 'Wensh IDs and event are required'
-            });
-        }
+    // An event goes either to one room (e.g. user_5, wensh_3) or to a list of Wenshes.
+    const rooms = room ? [room] : (wensh_ids ?? []).map(id => `wensh_${id}`);
+
+    if (!event || rooms.length === 0) {
+        return res.status(400).json({
+            success: false,
+            message: 'An event and a room or Wensh IDs are required'
+        });
     }
 
-    console.log('Rertewrtrewtfret');
-    if(event == 'receive_offer'){
-            const rooms = wensh_ids.map(id => `wensh_${id}`);
-            io.to(rooms).emit(event, data);
-            console.log(`Sending event: ${event} to rooms: ${rooms} with data:`, data);
-    }
-    else{
-        const targetroom = room;
-        io.to(targetroom).emit(event, data);
-            console.log(`Sending event: ${event} to room: ${targetroom} with data:`, data);
-
-    }
+    io.to(rooms).emit(event, data);
+    console.log(`Sending event: ${event} to rooms: ${rooms} with data:`, data);
 
 
 

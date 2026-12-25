@@ -1,0 +1,40 @@
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: atlan-app
+    working_dir: /app
+    volumes:
+      - .:/app
+    depends_on:
+      - mysql
+
+  nginx:
+    image: nginx:alpine
+    container_name: atlan-nginx
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/app
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+
+  mysql:
+    image: mysql:8.4
+    container_name: atlan-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: wensh
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mysql_data:

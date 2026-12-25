@@ -47,6 +47,9 @@ return [
         'registered' => 'Your registration is submitted and waiting for admin approval.',
         'status_loaded' => 'Account status loaded successfully.',
     ],
+    'countries' => [
+        'loaded' => 'Countries loaded successfully.',
+    ],
     'car_types' => [
         'loaded' => 'Car types loaded successfully.',
     ],

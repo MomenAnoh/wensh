@@ -538,3 +538,182 @@ footer {
         scroll-behavior: auto !important;
     }
 }
+
+/* Negotiation simulator */
+.field-gap {
+    margin-top: 16px;
+}
+
+.load-offers {
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px dashed #e2e8ed;
+}
+
+.form-error {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fdf0ee;
+    color: #b3412f;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.thread-card {
+    padding: 16px 18px;
+    border: 1px solid #e7edf0;
+    border-radius: 14px;
+    background: #fff;
+    animation: appear 240ms ease both;
+}
+
+.thread-card + .thread-card {
+    margin-top: 12px;
+}
+
+.thread-card[data-closed='true'] {
+    opacity: 0.6;
+}
+
+.thread-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.thread-title {
+    margin: 0;
+    font-size: 15px;
+}
+
+.thread-subtitle {
+    margin: 2px 0 0;
+    color: #8a959e;
+    font-size: 11px;
+}
+
+.thread-badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #fff4e5;
+    color: #b26a00;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.thread-badge[data-state='mine'] {
+    background: #eef3fb;
+    color: #2c4f86;
+}
+
+.thread-badge[data-state='done'] {
+    background: #edf8f4;
+    color: #138c6b;
+}
+
+.thread-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #f7f9fb;
+}
+
+.bubble {
+    max-width: 75%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(35, 52, 68, 0.06);
+}
+
+.bubble[data-side='mine'] {
+    align-self: flex-start;
+    background: #138c6b;
+    color: #fff;
+}
+
+.bubble[data-side='theirs'] {
+    align-self: flex-end;
+}
+
+.bubble-who {
+    display: block;
+    font-size: 11px;
+    opacity: 0.75;
+}
+
+.bubble-price {
+    display: block;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.bubble-meta {
+    display: block;
+    font-size: 10px;
+    opacity: 0.7;
+}
+
+.bubble[data-status='rejected'] .bubble-price {
+    text-decoration: line-through;
+}
+
+.thread-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.thread-actions input {
+    flex: 1 1 140px;
+    min-width: 0;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #dfe6eb;
+    border-radius: 10px;
+    direction: ltr;
+    text-align: right;
+}
+
+.thread-actions button {
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1.5px solid #2c4f86;
+    border-radius: 10px;
+    background: #fff;
+    color: #2c4f86;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.thread-actions button.accept-button {
+    border-color: #f05a22;
+    background: #f05a22;
+    color: #fff;
+}
+
+.thread-actions button:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}
+
+.thread-error {
+    margin: 8px 0 0;
+    color: #b3412f;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.empty-state[hidden],
+.load-offers[hidden],
+.form-error[hidden] {
+    display: none;
+}

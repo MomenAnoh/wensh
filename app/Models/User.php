@@ -16,6 +16,7 @@ use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
     'name',
     'email',
     'password',
+    'phone_code',
     'phone',
     'phone_verified_at',
     'emergency_contact_phone',

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\CountryController;
 use App\Http\Controllers\Api\SettingController;
 use App\Http\Controllers\Api\User\AuthController;
 use App\Http\Controllers\Api\User\CarTypeController;
@@ -42,6 +43,7 @@ Route::middleware(SetApiLocale::class)
         });
 
         Route::get('/settings', [SettingController::class, 'show'])->name('settings.show');
+        Route::get('/countries', [CountryController::class, 'index'])->name('countries.index');
         Route::get('/car-types', [CarTypeController::class, 'index'])->name('car-types.index');
         Route::get('/complaint-types', [ComplaintController::class, 'types'])->name('complaint-types.index');
 
@@ -56,6 +58,9 @@ Route::middleware(SetApiLocale::class)
             Route::get('/orders/{order}/offers', [OrderOfferController::class, 'index'])
                 ->whereNumber('order')
                 ->name('orders.offers.index');
+            Route::get('/orders/{order}/wenshes/{wensh}/offers', [OrderOfferController::class, 'negotiation'])
+                ->whereNumber(['order', 'wensh'])
+                ->name('orders.wenshes.offers.index');
 
             Route::prefix('order')->name('order.')->group(function (): void {
                 Route::post('/', [OrderController::class, 'store'])->name('store');
