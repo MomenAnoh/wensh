@@ -2,13 +2,20 @@
 
 namespace App\Services;
 
+use App\Enums\ActivityCategory;
 use App\Enums\OfferStatus;
 use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Models\OrderOffer;
+use App\Services\Admin\AdminNotificationService;
 
 class OfferAcceptanceService
 {
+    public function __construct(
+        private readonly ActivityLogger $activityLogger,
+        private readonly AdminNotificationService $adminNotificationService,
+    ) {}
+
     /**
      * Accept a locked offer for its locked order and reject the order's other pending offers.
      *
@@ -45,8 +52,23 @@ class OfferAcceptanceService
     {
         $offer->update(['status' => OfferStatus::Accepted]);
         $order->update(['status' => OrderStatus::Accepted]);
+        $this->recordPayment($order, succeeded: true);
 
         return $offer->fresh('order');
+    }
+
+    public function recordPayment(Order $order, bool $succeeded): void
+    {
+        $this->activityLogger->log(
+            ActivityCategory::Payments,
+            $succeeded ? 'payment_succeeded' : 'payment_failed',
+            $order,
+            ['new' => ['price' => $order->price]],
+        );
+
+        if ($succeeded) {
+            $this->adminNotificationService->paymentReceived($order);
+        }
     }
 
     /**

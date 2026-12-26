@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Repositories\User\OfferRepository;
 use App\Repositories\User\OrderRepository;
+use App\Services\Admin\AdminNotificationService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\URL;
@@ -20,6 +21,7 @@ class OrderService
     public function __construct(
         private readonly OrderRepository $orderRepository,
         private readonly OfferRepository $offerRepository,
+        private readonly AdminNotificationService $adminNotificationService,
     ) {
         $this->setting = Setting::first();
     }
@@ -40,6 +42,7 @@ class OrderService
             : OrderStatus::Pending;
 
         $order = $this->orderRepository->create($data);
+        $this->adminNotificationService->orderCreated($order);
 
         $offerStatus = $isOnlinePayment ? OfferStatus::PendingForPayed : OfferStatus::Pending;
         $this->offerRepository->createOffer($order, $user, $driverPrice, $offerStatus);

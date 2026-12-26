@@ -18,6 +18,7 @@ import { ThemeManager } from './utils/theme-manager.js';
 import { DashboardManager } from './components/dashboard.js';
 import { NotificationManager } from './utils/notifications.js';
 import { SidebarManager } from './components/sidebar.js';
+import { NotificationCenter } from './components/notification-center.js';
 import { iconManager } from './utils/icon-manager.js';
 import { AjaxNavigation } from './utils/ajax-navigation.js';
 
@@ -88,6 +89,8 @@ class AdminApp {
 
       // Swap pages over fetch instead of full reloads
       this.initAjaxNavigation();
+
+      this.notificationCenter = new NotificationCenter(this.notificationManager);
 
       this.isInitialized = true;
 

@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\ActivityCategory;
 use App\Enums\OrderStatus;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,6 +32,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class Order extends Model
 {
+    use LogsActivity;
+
     protected function casts(): array
     {
         return [
@@ -56,5 +60,15 @@ class Order extends Model
     public function offers(): HasMany
     {
         return $this->hasMany(OrderOffer::class);
+    }
+
+    public function activityCategory(): ActivityCategory
+    {
+        return ActivityCategory::Orders;
+    }
+
+    protected function activityUpdateEvent(): string
+    {
+        return $this->wasChanged('status') ? 'status_changed' : 'updated';
     }
 }

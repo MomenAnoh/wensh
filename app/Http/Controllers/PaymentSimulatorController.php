@@ -6,6 +6,7 @@ use App\Enums\OfferStatus;
 use App\Enums\OrderStatus;
 use App\Events\OrderCreated;
 use App\Models\Order;
+use App\Services\OfferAcceptanceService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -37,13 +38,17 @@ class PaymentSimulatorController extends Controller
         ]);
     }
 
-    public function complete(Request $request, Order $order, string $result): RedirectResponse
-    {
+    public function complete(
+        Request $request,
+        Order $order,
+        string $result,
+        OfferAcceptanceService $offerAcceptanceService,
+    ): RedirectResponse {
         app()->setLocale($this->locale($request));
 
         abort_unless($order->payment_methods === 'online', 404);
 
-        [$offer, $wasProcessed] = DB::transaction(function () use ($order, $result): array {
+        [$offer, $wasProcessed] = DB::transaction(function () use ($order, $result, $offerAcceptanceService): array {
             $lockedOrder = Order::query()
                 ->whereKey($order->getKey())
                 ->lockForUpdate()
@@ -67,6 +72,7 @@ class PaymentSimulatorController extends Controller
 
             $lockedOrder->update(['status' => $status]);
             $offer->update(['status' => $offerStatus]);
+            $offerAcceptanceService->recordPayment($lockedOrder, $result === 'success');
 
             return [$offer, true];
         });

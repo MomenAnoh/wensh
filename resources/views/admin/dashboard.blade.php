@@ -132,83 +132,23 @@
                              beside it instead of from its own content, so the two columns
                              stay level and the feed scrolls past the fold. -->
                         <div class="card card-fill-row">
-                            <div class="card-header">
+                            <div class="card-header d-flex align-items-center justify-content-between gap-2">
                                 <h2 class="h5 card-title mb-0"><span class="card-title-icon" aria-hidden="true"><i class="bi bi-activity"></i></span>{{ __('admin.recent_activity') }}</h2>
+                                <a class="btn btn-sm btn-outline-primary flex-shrink-0" href="{{ route('admin.activity.index') }}">{{ __('admin.activity.view_all') }}</a>
                             </div>
                             <div class="card-body">
                                 <div class="activity-feed">
-                                    <div class="activity-item">
-                                        <div class="activity-icon">
-                                            <i class="bi bi-person-plus"></i>
+                                    @forelse($recentActivity as $log)
+                                        <div class="activity-item">
+                                            <div class="activity-icon"><i class="bi {{ $log->category->icon() }}" aria-hidden="true"></i></div>
+                                            <div class="activity-content">
+                                                <p class="mb-1">{{ $log->eventLabel() }}@if($log->subject_label) · <bdi>{{ $log->subject_label }}</bdi>@endif</p>
+                                                <small class="text-muted"><bdi>{{ $log->causer_name ?? __('admin.activity.causers.system') }}</bdi> · {{ $log->created_at->diffForHumans() }}</small>
+                                            </div>
                                         </div>
-                                        <div class="activity-content">
-                                            <p class="mb-1">{{ __('admin.user_registered') }}</p>
-                                            <small class="text-muted">{{ __('admin.activity_user_detail') }}</small>
-                                        </div>
-                                    </div>
-                                    <div class="activity-item tone-green">
-                                        <div class="activity-icon">
-                                            <i class="bi bi-bag-check"></i>
-                                        </div>
-                                        <div class="activity-content">
-                                            <p class="mb-1">{{ __('admin.activity_order_completed') }}</p>
-                                            <small class="text-muted">{{ __('admin.activity_order_detail') }}</small>
-                                        </div>
-                                    </div>
-                                    <div class="activity-item">
-                                        <div class="activity-icon">
-                                            <i class="bi bi-box-arrow-in-right"></i>
-                                        </div>
-                                        <div class="activity-content">
-                                            <p class="mb-1">{{ __('admin.activity_sign_in') }}</p>
-                                            <small class="text-muted">{{ __('admin.activity_sign_in_detail') }}</small>
-                                        </div>
-                                    </div>
-                                    <div class="activity-item">
-                                        <div class="activity-icon">
-                                            <i class="bi bi-file-earmark-text"></i>
-                                        </div>
-                                        <div class="activity-content">
-                                            <p class="mb-1">{{ __('admin.activity_report') }}</p>
-                                            <small class="text-muted">{{ __('admin.activity_report_detail') }}</small>
-                                        </div>
-                                    </div>
-                                    <div class="activity-item tone-green">
-                                        <div class="activity-icon">
-                                            <i class="bi bi-currency-dollar"></i>
-                                        </div>
-                                        <div class="activity-content">
-                                            <p class="mb-1">{{ __('admin.activity_payment') }}</p>
-                                            <small class="text-muted">{{ __('admin.activity_payment_detail') }}</small>
-                                        </div>
-                                    </div>
-                                    <div class="activity-item tone-orange">
-                                        <div class="activity-icon">
-                                            <i class="bi bi-exclamation-triangle"></i>
-                                        </div>
-                                        <div class="activity-content">
-                                            <p class="mb-1">{{ __('admin.activity_maintenance') }}</p>
-                                            <small class="text-muted">{{ __('admin.activity_maintenance_detail') }}</small>
-                                        </div>
-                                    </div>
-                                    <div class="activity-item tone-orange">
-                                        <div class="activity-icon">
-                                            <i class="bi bi-box"></i>
-                                        </div>
-                                        <div class="activity-content">
-                                            <p class="mb-1">{{ __('admin.activity_stock') }}</p>
-                                            <small class="text-muted">{{ __('admin.activity_stock_detail') }}</small>
-                                        </div>
-                                    </div>
-                                    <div class="activity-item">
-                                        <div class="activity-icon">
-                                            <i class="bi bi-shield-check"></i>
-                                        </div>
-                                        <div class="activity-content">
-                                            <p class="mb-1">{{ __('admin.activity_security') }}</p>
-                                            <small class="text-muted">{{ __('admin.activity_security_detail') }}</small>
-                                        </div>
-                                    </div>
+                                    @empty
+                                        <div class="empty-state">{{ __('admin.activity.empty') }}</div>
+                                    @endforelse
                                 </div>
                             </div>
                         </div>

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\ActivityCategory;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -27,6 +29,8 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 class Setting extends Model
 {
+    use LogsActivity;
+
     /**
      * Get the single application settings record, creating an unsaved instance when none exists.
      */
@@ -52,5 +56,10 @@ class Setting extends Model
             'force_update' => 'boolean',
             'maintenance_mode' => 'boolean',
         ];
+    }
+
+    public function activityCategory(): ActivityCategory
+    {
+        return ActivityCategory::Settings;
     }
 }

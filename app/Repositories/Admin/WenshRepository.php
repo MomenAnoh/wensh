@@ -13,6 +13,11 @@ class WenshRepository
         return Wensh::query()->where('verification_status', 'pending')->count();
     }
 
+    public function approvedCount(): int
+    {
+        return Wensh::query()->where('verification_status', 'approved')->count();
+    }
+
     /** @return Collection<int, Wensh> */
     public function latestPending(int $limit): Collection
     {

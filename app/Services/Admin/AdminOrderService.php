@@ -6,13 +6,11 @@ use App\Enums\OfferStatus;
 use App\Models\CarType;
 use App\Models\Order;
 use App\Repositories\Admin\OrderRepository;
-use App\Repositories\Admin\WenshRepository;
 
 class AdminOrderService
 {
     public function __construct(
         private readonly OrderRepository $orderRepository,
-        private readonly WenshRepository $wenshRepository,
     ) {}
 
     /**
@@ -37,7 +35,7 @@ class AdminOrderService
 
     /**
      * @param  array<string, mixed>  $filters
-     * @return array{orders: mixed, filters: array<string, ?string>, activeAdvancedFilters: int, statusCounts: array<string, int>, carTypes: mixed, sidebarPendingCount: int}
+     * @return array{orders: mixed, filters: array<string, ?string>, activeAdvancedFilters: int, statusCounts: array<string, int>, carTypes: mixed}
      */
     public function indexData(array $filters): array
     {
@@ -51,12 +49,11 @@ class AdminOrderService
             'activeAdvancedFilters' => collect(self::ADVANCED_FILTER_KEYS)->filter(fn (string $key): bool => $normalizedFilters[$key] !== null)->count(),
             'statusCounts' => $this->orderRepository->countsByStatus(),
             'carTypes' => CarType::query()->orderBy('id')->get(['id', 'name_ar', 'name_en']),
-            'sidebarPendingCount' => $this->wenshRepository->pendingCount(),
         ];
     }
 
     /**
-     * @return array{order: Order, acceptedOffer: mixed, sidebarPendingCount: int}
+     * @return array{order: Order, acceptedOffer: mixed}
      */
     public function showData(Order $order): array
     {
@@ -65,7 +62,6 @@ class AdminOrderService
         return [
             'order' => $order,
             'acceptedOffer' => $order->offers->first(fn ($offer): bool => $offer->status === OfferStatus::Accepted),
-            'sidebarPendingCount' => $this->wenshRepository->pendingCount(),
         ];
     }
 }

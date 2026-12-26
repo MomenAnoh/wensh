@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\ActivityCategory;
 use App\Enums\OfferStatus;
 use App\Enums\UserTypes;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,6 +13,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['order_id', 'type', 'made_from', 'price', 'fees', 'driver_price', 'status', 'user_id', 'wensh_id'])]
 class OrderOffer extends Model
 {
+    use LogsActivity;
+
     protected function casts(): array
     {
         return [
@@ -35,5 +39,15 @@ class OrderOffer extends Model
     public function wensh(): BelongsTo
     {
         return $this->belongsTo(Wensh::class);
+    }
+
+    public function activityCategory(): ActivityCategory
+    {
+        return ActivityCategory::Orders;
+    }
+
+    protected function activityUpdateEvent(): string
+    {
+        return $this->wasChanged('status') ? 'status_changed' : 'updated';
     }
 }

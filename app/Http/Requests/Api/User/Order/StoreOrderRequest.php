@@ -24,7 +24,7 @@ class StoreOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'car_type_id' => ['required', 'integer', 'exists:car_types,id'],
+            'car_type_id' => ['required', 'integer', Rule::exists('car_types', 'id')->where('is_active', true)],
             'from_address' => ['required', 'string', 'max:255'],
             'from_latitude' => ['required', 'numeric', 'between:-90,90'],
             'from_longitude' => ['required', 'numeric', 'between:-180,180'],

@@ -2,9 +2,12 @@
 
 namespace App\Services\Driver;
 
+use App\Enums\ActivityCategory;
 use App\Models\OtpChallenge;
 use App\Models\Wensh;
 use App\Repositories\Driver\AuthRepository;
+use App\Services\ActivityLogger;
+use App\Services\Admin\AdminNotificationService;
 use App\Services\User\OtpDeliveryService;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\UploadedFile;
@@ -18,6 +21,8 @@ class AuthService
     public function __construct(
         private readonly AuthRepository $authRepository,
         private readonly OtpDeliveryService $otpDeliveryService,
+        private readonly ActivityLogger $activityLogger,
+        private readonly AdminNotificationService $adminNotificationService,
     ) {}
 
     /** @return array{expires_in: int, resend_after: int, otp: string|null} */
@@ -39,6 +44,7 @@ class AuthService
             Hash::make($code),
             now()->addSeconds((int) config('auth_otp.expires_in')),
         );
+        $this->activityLogger->log(ActivityCategory::Authentication, 'otp_sent', subjectLabel: $phoneCode.' '.$phone);
 
         return [
             'expires_in' => (int) config('auth_otp.expires_in'),
@@ -60,6 +66,7 @@ class AuthService
         $this->authRepository->incrementAttempts($challenge);
 
         if (! Hash::check($code, $challenge->code_hash)) {
+            $this->activityLogger->log(ActivityCategory::Authentication, 'login_failed', subjectLabel: $phoneCode.' '.$phone);
             $this->invalidOtp();
         }
 
@@ -67,6 +74,10 @@ class AuthService
 
         if (! $this->authRepository->verifyOtpChallenge($challenge, $wensh !== null)) {
             $this->invalidOtp();
+        }
+
+        if ($wensh !== null) {
+            $this->activityLogger->log(ActivityCategory::Authentication, 'login', $wensh, causer: $wensh);
         }
 
         return [
@@ -88,6 +99,10 @@ class AuthService
         $data['lisence_image'] = $licensePath;
         $data['truck_image'] = $truckPath;
         $wensh = $this->authRepository->createWensh($data);
+
+        if ($wensh !== null) {
+            $this->adminNotificationService->driverRegistered($wensh);
+        }
 
         return $wensh;
     }

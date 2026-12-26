@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Api\User;
 
+use App\Enums\ActivityCategory;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\User\Auth\SendOtpRequest;
 use App\Http\Requests\Api\User\Auth\VerifyOtpRequest;
 use App\Http\Resources\Api\User\UserResource;
+use App\Services\ActivityLogger;
 use App\Services\User\AuthService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -57,8 +59,9 @@ class AuthController extends Controller
         );
     }
 
-    public function logout(): JsonResponse
+    public function logout(Request $request, ActivityLogger $activityLogger): JsonResponse
     {
+        $activityLogger->log(ActivityCategory::Authentication, 'logout', $request->user('api'));
         auth('api')->logout();
 
         return ApiResponse::success(__('api.auth.logged_out'));

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\ActivityCategory;
+use App\Models\Concerns\LogsActivity;
 use Database\Factories\CountryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,7 +15,7 @@ use Illuminate\Support\Facades\Storage;
 class Country extends Model
 {
     /** @use HasFactory<CountryFactory> */
-    use HasFactory;
+    use HasFactory, LogsActivity;
 
     protected function casts(): array
     {
@@ -39,5 +41,10 @@ class Country extends Model
     {
         return User::withTrashed()->where('phone_code', $this->phone_code)->exists()
             || Wensh::query()->where('phone_code', $this->phone_code)->exists();
+    }
+
+    public function activityCategory(): ActivityCategory
+    {
+        return ActivityCategory::Countries;
     }
 }

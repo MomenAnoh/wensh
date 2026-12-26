@@ -278,11 +278,13 @@ export class AjaxNavigation {
       document.body.dataset.page = doc.body.dataset.page ?? '';
 
       // Sidebar active link and badges, and the header logo (changes on the settings page).
-      ['.sidebar-nav', '.navbar-brand'].forEach((selector) => {
-        const current = document.querySelector(selector);
+      // The admin's name and email change on the profile page.
+      ['.sidebar-nav', '.sidebar-brand', '.navbar-brand', '[data-admin-name]', '[data-admin-email]'].forEach((selector) => {
         const next = doc.querySelector(selector);
-        if (current && next) {
-          current.innerHTML = next.innerHTML;
+        if (next) {
+          document.querySelectorAll(selector).forEach((current) => {
+            current.innerHTML = next.innerHTML;
+          });
         }
       });
 

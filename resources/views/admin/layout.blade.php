@@ -27,8 +27,7 @@
     <meta property="og:type" content="website">
     
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="{{ asset('metis/assets/icons/favicon.svg') }}">
-    <link rel="icon" type="image/png" href="{{ asset('metis/assets/icons/favicon.png') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('metis/assets/images/wensh-pin.svg') }}">
     
     <!-- Preconnect to external domains -->
     
@@ -44,7 +43,7 @@
     
 </head>
 
-<body data-locale="{{ app()->getLocale() }}" data-page="@yield('page', 'dashboard')" data-search-dashboard="{{ __('admin.dashboard') }}" data-search-drivers="{{ __('admin.drivers') }}" data-search-type="{{ __('admin.page_type') }}" data-search-placeholder="{{ __('admin.search_placeholder') }}" data-dashboard-url="{{ route('admin.dashboard') }}" data-drivers-url="{{ route('admin.drivers.index') }}" data-ajax-error="{{ __('admin.ajax_error') }}" class="admin-layout">
+<body data-locale="{{ app()->getLocale() }}" data-page="@yield('page', 'dashboard')" data-search-dashboard="{{ __('admin.dashboard') }}" data-search-drivers="{{ __('admin.drivers') }}" data-search-type="{{ __('admin.page_type') }}" data-search-placeholder="{{ __('admin.search_placeholder') }}" data-dashboard-url="{{ route('admin.dashboard') }}" data-drivers-url="{{ route('admin.drivers.index') }}" data-ajax-error="{{ __('admin.ajax_error') }}" data-notifications-feed="{{ route('admin.notifications.feed') }}" data-new-notification="{{ __('admin.notifications.new_alert') }}" class="admin-layout">
     <a href="#main-content" class="skip-link">{{ __('admin.skip_to_content') }}</a>
     <!-- Loading Screen -->
     <div id="loading-screen" class="loading-screen">
@@ -62,13 +61,11 @@
 
         <!-- Header -->
         <header class="admin-header">
-            <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom">
+            <nav class="navbar navbar-expand-lg">
                 <div class="container-fluid">
-                    <!-- Logo/Brand - Now first on the left -->
-                    <a class="navbar-brand d-flex align-items-center" href="{{ route('admin.dashboard') }}">
-                        @php($appLogo = \App\Models\Setting::query()->value('logo'))
-                        <img src="{{ $appLogo ? \Illuminate\Support\Facades\Storage::disk('public')->url($appLogo) : asset('metis/assets/images/logo.svg') }}" alt="{{ __('admin.brand') }}" height="32" class="d-inline-block align-text-top me-2 rounded">
-                        <span class="h4 mb-0 fw-bold text-primary-emphasis">{{ __('admin.brand') }}</span>
+                    <!-- Logo: shown here on small screens, where the sidebar is hidden -->
+                    <a class="navbar-brand d-lg-none" href="{{ route('admin.dashboard') }}" aria-label="{{ __('admin.dashboard') }}">
+                        <img src="{{ $brandLogoUrl }}" alt="" height="32">
                     </a>
 
                     <!-- Sidebar Toggle -->
@@ -110,32 +107,65 @@
                         </div>
 
 
+                        <!-- Notifications -->
+                        <div class="dropdown">
+                            <button class="btn btn-outline-secondary position-relative" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="{{ __('admin.notifications.title') }}">
+                                <i class="bi bi-bell" aria-hidden="true"></i>
+                                <span class="notification-badge" data-counter="unread_notifications" @if($adminCounters['unread_notifications'] === 0) hidden @endif>{{ min($adminCounters['unread_notifications'], 99) }}</span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end header-menu notification-menu">
+                                <div class="header-menu-title">
+                                    <strong>{{ __('admin.notifications.title') }}</strong>
+                                    <form method="POST" action="{{ route('admin.notifications.read-all') }}">
+                                        @csrf
+                                        <button class="btn btn-link btn-sm p-0" type="submit"><i class="bi bi-check-all me-1" aria-hidden="true"></i>{{ __('admin.notifications.read_all') }}</button>
+                                    </form>
+                                </div>
+                                <div class="notification-list" data-notification-list>
+                                    @include('admin.notifications.items', ['notifications' => $latestNotifications])
+                                </div>
+                                <a class="header-menu-footer" href="{{ route('admin.notifications.index') }}">{{ __('admin.notifications.view_all') }}</a>
+                            </div>
+                        </div>
+
+                        <!-- Language -->
                         <div class="dropdown">
                             <button class="btn btn-outline-secondary" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('admin.language') }}">
-                                <i class="bi bi-translate me-1"></i>{{ strtoupper(app()->getLocale()) }}
+                                <i class="bi bi-globe2" aria-hidden="true"></i>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                <li><form method="POST" action="{{ route('admin.language.update') }}" data-ajax="false">@csrf<input type="hidden" name="locale" value="ar"><button class="dropdown-item {{ app()->getLocale() === 'ar' ? 'active' : '' }}" type="submit">العربية</button></form></li>
-                                <li><form method="POST" action="{{ route('admin.language.update') }}" data-ajax="false">@csrf<input type="hidden" name="locale" value="en"><button class="dropdown-item {{ app()->getLocale() === 'en' ? 'active' : '' }}" type="submit">English</button></form></li>
-                            </ul>
+                            <div class="dropdown-menu dropdown-menu-end header-menu language-menu">
+                                <div class="header-menu-title"><strong>{{ __('admin.language') }}</strong></div>
+                                @foreach(['ar' => ['ع', 'العربية', __('admin.language_names.ar')], 'en' => ['EN', 'English', __('admin.language_names.en')]] as $locale => [$badge, $nativeName, $translatedName])
+                                    <form method="POST" action="{{ route('admin.language.update') }}" data-ajax="false">
+                                        @csrf
+                                        <input type="hidden" name="locale" value="{{ $locale }}">
+                                        <button class="header-menu-item {{ app()->getLocale() === $locale ? 'is-active' : '' }}" type="submit" @if(app()->getLocale() === $locale) aria-current="true" @endif>
+                                            <span class="language-badge" aria-hidden="true">{{ $badge }}</span>
+                                            <span class="flex-grow-1"><span class="d-block fw-semibold" lang="{{ $locale }}">{{ $nativeName }}</span><small>{{ $translatedName }}</small></span>
+                                            @if(app()->getLocale() === $locale)<i class="bi bi-check-lg" aria-hidden="true"></i>@endif
+                                        </button>
+                                    </form>
+                                @endforeach
+                            </div>
                         </div>
+
                         <!-- User Menu -->
                         <div class="dropdown">
-                            <button class="btn btn-outline-secondary d-flex align-items-center" 
-                                    type="button" 
-                                    data-bs-toggle="dropdown" 
-                                    aria-expanded="false">
-                                <img src="{{ asset('metis/assets/images/avatar-placeholder.svg') }}" 
-                                     alt="" 
-                                     width="24" 
-                                     height="24" 
-                                     class="rounded-circle me-2">
-                                <span class="d-none d-md-inline">{{ auth('admin')->user()->name }}</span>
-                                <i class="bi bi-chevron-down ms-1"></i>
+                            <button class="btn btn-outline-secondary d-flex align-items-center" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('admin.account_menu') }}">
+                                <img src="{{ asset('metis/assets/images/avatar-placeholder.svg') }}" alt="" width="24" height="24" class="rounded-circle">
+                                <span class="d-none d-md-inline" data-admin-name>{{ auth('admin')->user()->name }}</span>
+                                <i class="bi bi-chevron-down" aria-hidden="true"></i>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end">
-                                <li><form method="POST" action="{{ route('admin.logout') }}" data-ajax="false">@csrf<button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right me-2"></i>{{ __('admin.logout') }}</button></form></li>
-                            </ul>
+                            <div class="dropdown-menu dropdown-menu-end header-menu">
+                                <div class="header-menu-title">
+                                    <span class="text-truncate"><strong class="d-block text-truncate" data-admin-name>{{ auth('admin')->user()->name }}</strong><small class="text-muted" data-admin-email>{{ auth('admin')->user()->email }}</small></span>
+                                </div>
+                                <a class="header-menu-item" href="{{ route('admin.profile.edit') }}"><i class="bi bi-person-gear" aria-hidden="true"></i>{{ __('admin.profile.title') }}</a>
+                                <form method="POST" action="{{ route('admin.logout') }}" data-ajax="false">
+                                    @csrf
+                                    <button class="header-menu-item is-danger" type="submit"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>{{ __('admin.logout') }}</button>
+                                </form>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -144,6 +174,9 @@
 
         <!-- Sidebar -->
         <aside class="admin-sidebar" id="admin-sidebar">
+            <a class="sidebar-brand" href="{{ route('admin.dashboard') }}" aria-label="{{ __('admin.dashboard') }}">
+                <img src="{{ $brandLogoUrl }}" alt="">
+            </a>
             <div class="sidebar-content">
                 <nav class="sidebar-nav" aria-label="{{ __('admin.main_menu') }}">
                     <ul class="nav flex-column">
@@ -155,12 +188,23 @@
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('admin.drivers.*') ? 'active' : '' }}" href="{{ route('admin.drivers.index') }}">
                                 <i class="bi bi-people"></i><span>{{ __('admin.drivers') }}</span>
-                                @if(isset($sidebarPendingCount) && $sidebarPendingCount > 0)<span class="badge bg-warning rounded-pill ms-auto">{{ $sidebarPendingCount }}</span>@endif
+                                <span class="nav-counters">
+                                    <span class="nav-counter tone-success" data-counter="verified_drivers" title="{{ __('admin.counters.verified_drivers') }}" @if($adminCounters['verified_drivers'] === 0) hidden @endif>{{ $adminCounters['verified_drivers'] }}</span>
+                                    <span class="nav-counter tone-warning" data-counter="pending_drivers" title="{{ __('admin.counters.pending_drivers') }}" @if($adminCounters['pending_drivers'] === 0) hidden @endif>{{ $adminCounters['pending_drivers'] }}</span>
+                                </span>
                             </a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}" href="{{ route('admin.orders.index') }}">
                                 <i class="bi bi-bag-check"></i><span>{{ __('admin.orders.title') }}</span>
+                                <span class="nav-counters">
+                                    <span class="nav-counter tone-warning" data-counter="pending_orders" title="{{ __('admin.counters.pending_orders') }}" @if($adminCounters['pending_orders'] === 0) hidden @endif>{{ $adminCounters['pending_orders'] }}</span>
+                                </span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.car-types.*') ? 'active' : '' }}" href="{{ route('admin.car-types.index') }}">
+                                <i class="bi bi-car-front"></i><span>{{ __('admin.car_types.title') }}</span>
                             </a>
                         </li>
                         <li class="nav-item">
@@ -176,6 +220,11 @@
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('admin.settings.*') ? 'active' : '' }}" href="{{ route('admin.settings.index') }}">
                                 <i class="bi bi-gear"></i><span>{{ __('admin.app_settings.title') }}</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.activity.*') ? 'active' : '' }}" href="{{ route('admin.activity.index') }}">
+                                <i class="bi bi-clock-history"></i><span>{{ __('admin.activity.title') }}</span>
                             </a>
                         </li>
                     </ul>

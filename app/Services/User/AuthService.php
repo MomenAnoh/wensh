@@ -2,8 +2,10 @@
 
 namespace App\Services\User;
 
+use App\Enums\ActivityCategory;
 use App\Models\User;
 use App\Repositories\User\AuthRepository;
+use App\Services\ActivityLogger;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
@@ -13,6 +15,7 @@ class AuthService
     public function __construct(
         private readonly AuthRepository $authRepository,
         private readonly OtpDeliveryService $otpDeliveryService,
+        private readonly ActivityLogger $activityLogger,
     ) {}
 
     /**
@@ -36,6 +39,7 @@ class AuthService
             Hash::make($code),
             now()->addSeconds((int) config('auth_otp.expires_in')),
         );
+        $this->activityLogger->log(ActivityCategory::Authentication, 'otp_sent', subjectLabel: $phoneCode.' '.$phone);
 
         return [
             'expires_in' => (int) config('auth_otp.expires_in'),
@@ -62,6 +66,7 @@ class AuthService
         $this->authRepository->incrementAttempts($challenge);
 
         if (! Hash::check($code, $challenge->code_hash)) {
+            $this->activityLogger->log(ActivityCategory::Authentication, 'login_failed', subjectLabel: $phoneCode.' '.$phone);
             $this->invalidOtp();
         }
 
@@ -70,6 +75,7 @@ class AuthService
         }
 
         $user = $this->authRepository->findOrCreateVerifiedUser($phoneCode, $phone);
+        $this->activityLogger->log(ActivityCategory::Authentication, 'login', $user, causer: $user);
 
         return [
             'token' => auth('api')->login($user),

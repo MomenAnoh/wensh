@@ -14,7 +14,7 @@
             document.documentElement.dataset.bsTheme = 'light';
         }
     </script>
-    <link rel="icon" type="image/svg+xml" href="{{ asset('metis/assets/icons/favicon.svg') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('metis/assets/images/wensh-pin.svg') }}">
     <title>{{ __('admin.login_title') }} · {{ __('admin.brand') }}</title>
     @vite(['resources/metis/scripts/auth.js'])
 </head>
@@ -23,7 +23,7 @@
         <main class="auth-main">
             <div class="auth-topbar">
                 <a class="auth-brand" href="{{ route('admin.dashboard') }}">
-                    <img src="{{ asset('metis/assets/images/logo.svg') }}" alt="">
+                    <img src="{{ asset('metis/assets/images/wensh-pin.svg') }}" alt="">
                     <span>{{ __('admin.brand') }}</span>
                 </a>
                 <div class="d-flex gap-2">
@@ -45,6 +45,9 @@
                     <p>{{ __('admin.login_subtitle') }}</p>
                 </div>
 
+                @if(session('status'))
+                    <div class="alert alert-success py-2 px-3 small" role="status">{{ session('status') }}</div>
+                @endif
                 @if($errors->any())
                     <div class="alert alert-danger py-2 px-3 small" role="alert">{{ $errors->first() }}</div>
                 @endif
@@ -57,7 +60,10 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label" for="login-password">{{ __('admin.password') }}</label>
+                        <div class="form-label-row">
+                            <label class="form-label" for="login-password">{{ __('admin.password') }}</label>
+                            <a href="{{ route('admin.password.request') }}">{{ __('admin.password_reset.forgot') }}</a>
+                        </div>
                         <div class="auth-password">
                             <input type="password" class="form-control" id="login-password" name="password" autocomplete="current-password" placeholder="{{ __('admin.password_placeholder') }}" required>
                         </div>

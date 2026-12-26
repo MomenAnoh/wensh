@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Enums\ActivityCategory;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -31,6 +33,8 @@ use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 #[Hidden(['password'])]
 class Wensh extends Authenticatable implements JWTSubject
 {
+    use LogsActivity;
+
     protected function casts(): array
     {
         return [
@@ -57,5 +61,19 @@ class Wensh extends Authenticatable implements JWTSubject
     public function images(): HasMany
     {
         return $this->hasMany(WenshImage::class, 'wesh_id');
+    }
+
+    public function activityCategory(): ActivityCategory
+    {
+        return ActivityCategory::Drivers;
+    }
+
+    protected function activityUpdateEvent(): string
+    {
+        return match (true) {
+            $this->wasChanged('verification_status') => $this->verification_status,
+            $this->wasChanged('lisence_image') => 'registered',
+            default => 'updated',
+        };
     }
 }

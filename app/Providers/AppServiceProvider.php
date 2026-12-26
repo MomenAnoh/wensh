@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Support\AdminLayoutComposer;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +21,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        View::composer('admin.layout', AdminLayoutComposer::class);
+
         RateLimiter::for('admin-login', function (Request $request): Limit {
             $email = mb_strtolower($request->string('email')->trim()->toString());
 
