@@ -2,6 +2,8 @@
 
 return [
     'attributes' => [
+        'comment' => 'التعليق',
+        'rating' => 'التقييم',
         'code' => 'رمز التحقق',
         'email' => 'البريد الإلكتروني',
         'emergency_contact_phone' => 'رقم الطوارئ',
@@ -65,6 +67,10 @@ return [
     'orders' => [
         'accepted' => 'تم قبول العرض وتحديث أسعار الطلب بنجاح.',
         'accepted_pending_payment' => 'تم قبول العرض وفي انتظار الدفع.',
+        'completed' => 'تم تأكيد اكتمال الطلب بنجاح.',
+        'completion_not_allowed' => 'لا يمكن إنهاء هذا الطلب في حالته الحالية.',
+        'completion_not_requested' => 'لم يطلب الونش إنهاء هذا الطلب بعد، أو تم تأكيده من قبل.',
+        'completion_requested' => 'تم إرسال طلب الإنهاء، وفي انتظار تأكيد العميل.',
         'counter_offer_sent' => 'تم إرسال العرض الجديد إلى الونش بنجاح.',
         'created' => 'تم إنشاء الطلب بنجاح.',
         'instant' => 'فوري',

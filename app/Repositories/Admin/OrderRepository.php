@@ -67,7 +67,7 @@ class OrderRepository
             ->when(isset($filters['price_max']), fn (Builder $query) => $query->where('driver_price', '<=', $filters['price_max']))
             ->when(($filters['offers'] ?? null) === 'with', fn (Builder $query) => $query->has('offers'))
             ->when(($filters['offers'] ?? null) === 'without', fn (Builder $query) => $query->doesntHave('offers'))
-            ->when(($filters['offers'] ?? null) === 'accepted', fn (Builder $query) => $query->whereHas('offers', fn (Builder $query) => $query->where('status', OfferStatus::Accepted)))
+            ->when(($filters['offers'] ?? null) === 'accepted', fn (Builder $query) => $query->whereHas('offers', fn (Builder $query) => $query->whereIn('status', OfferStatus::winning())))
             ->when($search !== '', fn (Builder $query) => $this->applySearch($query, $search));
     }
 

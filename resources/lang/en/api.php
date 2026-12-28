@@ -2,6 +2,8 @@
 
 return [
     'attributes' => [
+        'comment' => 'comment',
+        'rating' => 'rating',
         'code' => 'verification code',
         'email' => 'email address',
         'emergency_contact_phone' => 'emergency contact phone',
@@ -65,6 +67,10 @@ return [
     'orders' => [
         'accepted' => 'Offer accepted and order prices updated successfully.',
         'accepted_pending_payment' => 'Offer accepted. Waiting for payment.',
+        'completed' => 'Order completion confirmed successfully.',
+        'completion_not_allowed' => 'This order cannot be finished in its current status.',
+        'completion_not_requested' => 'The driver has not reported this order as finished, or it is already confirmed.',
+        'completion_requested' => 'Completion requested. Waiting for the customer to confirm.',
         'counter_offer_sent' => 'Counter offer sent to the driver successfully.',
         'created' => 'Order created successfully.',
         'instant' => 'Instant',

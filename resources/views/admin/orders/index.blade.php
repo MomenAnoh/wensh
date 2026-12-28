@@ -4,7 +4,7 @@
 
 @section('content')
 @php
-    $statusTones = ['pending' => 'warning', 'pending_for_payed' => 'warning', 'accepted' => 'info', 'in_way' => 'primary', 'completed' => 'success', 'cancelled' => 'danger'];
+    $statusTones = ['pending' => 'warning', 'pending_for_payed' => 'warning', 'accepted' => 'info', 'in_way' => 'primary', 'pending_user_completion' => 'warning', 'completed' => 'success', 'cancelled' => 'danger'];
     $totalOrders = array_sum($statusCounts);
     $filtersWithoutStatus = array_filter(\Illuminate\Support\Arr::except($filters, ['status']), fn ($value) => $value !== null);
     $hasAnyFilter = collect($filters)->except(['sort', 'per_page'])->filter()->isNotEmpty();

@@ -47,5 +47,8 @@ Route::middleware(SetApiLocale::class)
                 ->name('orders.offers.index');
             Route::post('/offers', [OrderOfferController::class, 'store'])->name('offers.store');
             Route::patch('/offers/{offer}/accept', [OrderOfferController::class, 'accept'])->name('offers.accept');
+            Route::patch('/offers/{offer}/request-completion', [OrderOfferController::class, 'requestCompletion'])
+                ->whereNumber('offer')
+                ->name('offers.request-completion');
         });
     });

@@ -13,6 +13,7 @@ use App\Models\Order;
 use App\Models\OrderOffer;
 use App\Repositories\User\OfferRepository;
 use App\Services\OfferAcceptanceService;
+use App\Services\OrderCompletionService;
 use App\Services\User\EmitOrderService;
 use App\Services\User\OrderService;
 use App\Support\ApiResponse;
@@ -61,7 +62,7 @@ class OrderOfferController extends Controller
     {
         $wenshId = $request->user('wensh')->getKey();
         $offer = OrderOffer::query()
-            ->with('order')
+            ->with(['order', ...OrderOffer::partyRelations()])
             ->where(function (Builder $query) use ($wenshId): void {
                 $query->where('wensh_id', $wenshId)
                     ->orWhereNull('wensh_id');
@@ -105,6 +106,7 @@ class OrderOfferController extends Controller
     ): JsonResponse {
         $perPage = min(max($request->integer('per_page', 15), 1), 50);
         $offers = $offersQuery
+            ->with(['order', ...OrderOffer::partyRelations()])
             ->latest()
             ->orderByDesc('id')
             ->paginate($perPage)
@@ -206,6 +208,30 @@ class OrderOfferController extends Controller
                 ? __('api.orders.accepted')
                 : __('api.orders.accepted_pending_payment'),
             $offerAcceptanceService->summary($acceptedOffer),
+        );
+    }
+
+    /**
+     * The driver reports the job as done; the order waits for the customer to confirm it.
+     */
+    public function requestCompletion(
+        Request $request,
+        int $offer,
+        EmitOrderService $emitOrderService,
+        OrderCompletionService $orderCompletionService,
+        OfferAcceptanceService $offerAcceptanceService,
+    ): JsonResponse {
+        $updatedOffer = $orderCompletionService->request($offer, $request->user('wensh')->getKey());
+
+        if ($updatedOffer === null) {
+            return ApiResponse::error(__('api.orders.completion_not_allowed'), 422);
+        }
+
+        $emitOrderService->emitCompletionRequestedToUser($updatedOffer);
+
+        return ApiResponse::success(
+            __('api.orders.completion_requested'),
+            $offerAcceptanceService->summary($updatedOffer),
         );
     }
 }

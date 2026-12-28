@@ -49,7 +49,7 @@ class OfferRepository
     public function negotiationOffers(int $orderId, int $wenshId): Builder
     {
         return OrderOffer::query()
-            ->with('order')
+            ->with(['order', ...OrderOffer::partyRelations()])
             ->where('order_id', $orderId)
             ->where('wensh_id', $wenshId);
     }

@@ -12,6 +12,7 @@ enum ActivityCategory: string
     case Drivers = 'drivers';
     case Users = 'users';
     case CarTypes = 'car_types';
+    case ServicePlaces = 'service_places';
     case Complaints = 'complaints';
     case Content = 'content';
     case Countries = 'countries';
@@ -34,6 +35,7 @@ enum ActivityCategory: string
             self::Drivers => 'bi-person-badge',
             self::Users => 'bi-people',
             self::CarTypes => 'bi-car-front',
+            self::ServicePlaces => 'bi-geo-alt',
             self::Complaints => 'bi-chat-square-text',
             self::Content => 'bi-file-earmark-text',
             self::Countries => 'bi-globe2',

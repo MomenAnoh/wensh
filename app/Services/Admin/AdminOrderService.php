@@ -61,7 +61,7 @@ class AdminOrderService
 
         return [
             'order' => $order,
-            'acceptedOffer' => $order->offers->first(fn ($offer): bool => $offer->status === OfferStatus::Accepted),
+            'acceptedOffer' => $order->offers->first(fn ($offer): bool => in_array($offer->status, OfferStatus::winning(), true)),
         ];
     }
 }

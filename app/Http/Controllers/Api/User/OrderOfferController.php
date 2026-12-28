@@ -6,6 +6,7 @@ use App\Enums\OfferStatus;
 use App\Enums\OrderStatus;
 use App\Enums\UserTypes;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\User\Order\ConfirmOrderCompletionRequest;
 use App\Http\Requests\Api\User\Order\StoreCounterOfferRequest;
 use App\Http\Resources\Api\User\OrderOfferCardResource;
 use App\Http\Resources\Api\User\OrderOfferResource;
@@ -13,6 +14,7 @@ use App\Models\Order;
 use App\Models\OrderOffer;
 use App\Repositories\User\OfferRepository;
 use App\Services\OfferAcceptanceService;
+use App\Services\OrderCompletionService;
 use App\Services\User\EmitOrderService;
 use App\Services\User\OrderService;
 use App\Support\ApiResponse;
@@ -35,7 +37,7 @@ class OrderOfferController extends Controller
 
         $perPage = min(max($request->integer('per_page', 15), 1), 50);
         $offers = $order->offers()
-            ->with(['order', 'wensh'])
+            ->with(['order', ...OrderOffer::partyRelations()])
             ->where('made_from', UserTypes::Wensh)
             ->where('status', OfferStatus::Pending)
             ->latest()
@@ -168,6 +170,35 @@ class OrderOfferController extends Controller
                 ? __('api.orders.accepted')
                 : __('api.orders.accepted_pending_payment'),
             $offerAcceptanceService->summary($acceptedOffer),
+        );
+    }
+
+    /**
+     * The customer confirms the job is done after the driver asked for it, and may rate the driver.
+     */
+    public function confirmCompletion(
+        ConfirmOrderCompletionRequest $request,
+        int $offer,
+        EmitOrderService $emitOrderService,
+        OrderCompletionService $orderCompletionService,
+        OfferAcceptanceService $offerAcceptanceService,
+    ): JsonResponse {
+        $completedOffer = $orderCompletionService->confirm(
+            $offer,
+            $request->user('api')->getKey(),
+            $request->validated('rating'),
+            $request->validated('comment'),
+        );
+
+        if ($completedOffer === null) {
+            return ApiResponse::error(__('api.orders.completion_not_requested'), 422);
+        }
+
+        $emitOrderService->emitOrderCompletedToWensh($completedOffer);
+
+        return ApiResponse::success(
+            __('api.orders.completed'),
+            $offerAcceptanceService->summary($completedOffer),
         );
     }
 

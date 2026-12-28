@@ -63,6 +63,25 @@ class Wensh extends Authenticatable implements JWTSubject
         return $this->hasMany(WenshImage::class, 'wesh_id');
     }
 
+    public function ratings(): HasMany
+    {
+        return $this->hasMany(WenshRating::class);
+    }
+
+    /**
+     * The average customer rating out of 5, or null before the first rating.
+     *
+     * Uses the value preloaded by OrderOffer::partyRelations() when there is one.
+     */
+    public function averageRating(): ?float
+    {
+        $average = array_key_exists('ratings_avg_rating', $this->attributes)
+            ? $this->attributes['ratings_avg_rating']
+            : $this->ratings()->avg('rating');
+
+        return $average === null ? null : round((float) $average, 1);
+    }
+
     public function activityCategory(): ActivityCategory
     {
         return ActivityCategory::Drivers;

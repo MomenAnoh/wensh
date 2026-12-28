@@ -69,6 +69,9 @@ Route::middleware(SetApiLocale::class)
                 Route::patch('/offers/{offer}/accept', [OrderOfferController::class, 'accept'])
                     ->whereNumber('offer')
                     ->name('offers.accept');
+                Route::patch('/offers/{offer}/confirm-completion', [OrderOfferController::class, 'confirmCompletion'])
+                    ->whereNumber('offer')
+                    ->name('offers.confirm-completion');
                 Route::post('/offers/{offer}/pay', [OrderOfferController::class, 'pay'])
                     ->whereNumber('offer')
                     ->name('offers.pay');

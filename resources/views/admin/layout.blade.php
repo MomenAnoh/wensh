@@ -208,6 +208,11 @@
                             </a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.service-places.*') ? 'active' : '' }}" href="{{ route('admin.service-places.index') }}">
+                                <i class="bi bi-geo-alt"></i><span>{{ __('admin.service_places.title') }}</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('admin.content.*') ? 'active' : '' }}" href="{{ route('admin.content.index') }}">
                                 <i class="bi bi-file-earmark-text"></i><span>{{ __('admin.content.title') }}</span>
                             </a>

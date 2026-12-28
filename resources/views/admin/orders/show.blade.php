@@ -8,8 +8,8 @@
 
 @section('content')
 @php
-    $statusTones = ['pending' => 'warning', 'pending_for_payed' => 'warning', 'accepted' => 'info', 'in_way' => 'primary', 'completed' => 'success', 'cancelled' => 'danger'];
-    $offerTones = ['pending' => 'warning', 'pending_for_payed' => 'warning', 'accepted' => 'success', 'rejected' => 'danger'];
+    $statusTones = ['pending' => 'warning', 'pending_for_payed' => 'warning', 'accepted' => 'info', 'in_way' => 'primary', 'pending_user_completion' => 'warning', 'completed' => 'success', 'cancelled' => 'danger'];
+    $offerTones = ['pending' => 'warning', 'pending_for_payed' => 'warning', 'accepted' => 'success', 'rejected' => 'danger', 'pending_user_completion' => 'warning', 'completed' => 'success'];
     $currency = __('admin.orders.currency');
     $money = fn ($value): string => number_format((float) $value, 2).' '.$currency;
     $isScheduled = $order->type === 'scheduled';
@@ -148,7 +148,7 @@
 
                 @forelse($order->offers as $offer)
                     @php($isDriverOffer = $offer->made_from === App\Enums\UserTypes::Wensh)
-                    <div class="offer-item {{ $offer->status === App\Enums\OfferStatus::Accepted ? 'is-accepted' : '' }}">
+                    <div class="offer-item {{ in_array($offer->status, App\Enums\OfferStatus::winning(), true) ? 'is-accepted' : '' }}">
                         <div class="offer-avatar {{ $isDriverOffer ? 'is-driver' : 'is-customer' }}" aria-hidden="true">
                             <i class="bi {{ $isDriverOffer ? 'bi-truck' : 'bi-person' }}"></i>
                         </div>

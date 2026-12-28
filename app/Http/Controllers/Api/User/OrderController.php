@@ -9,6 +9,7 @@ use App\Http\Requests\Api\User\Order\StoreOrderRequest;
 use App\Http\Resources\Api\User\OrderCardCollection;
 use App\Http\Resources\Api\User\OrderResource;
 use App\Models\Order;
+use App\Models\OrderOffer;
 use App\Services\User\OrderService;
 use App\Support\ApiResponse;
 use Illuminate\Database\Eloquent\Builder;
@@ -37,7 +38,10 @@ class OrderController extends Controller
             $ordersQuery->where(function (Builder $query) use ($today, $time): void {
                 $query->where(function (Builder $query): void {
                     $query->where('type', 'normal')
-                        ->where('status', OrderStatus::Accepted->value);
+                        ->whereIn('status', [
+                            OrderStatus::Accepted->value,
+                            OrderStatus::PendingUserCompletion->value,
+                        ]);
                 })->orWhere(function (Builder $query) use ($today, $time): void {
                     $query->where('type', 'scheduled')
                         ->whereNotIn('status', [OrderStatus::Completed->value, OrderStatus::Cancelled->value])
@@ -77,7 +81,9 @@ class OrderController extends Controller
 
         return ApiResponse::success(
             __('api.orders.loaded'),
-            OrderResource::make($order->load('offers'))->resolve($request),
+            OrderResource::make($order->load([
+                'offers' => fn ($query) => $query->with(['order', ...OrderOffer::partyRelations()]),
+            ]))->resolve($request),
         );
     }
 

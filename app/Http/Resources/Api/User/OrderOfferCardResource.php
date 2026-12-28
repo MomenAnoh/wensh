@@ -44,6 +44,7 @@ class OrderOfferCardResource extends JsonResource
                 'id' => $wensh?->id,
                 'name' => $wensh?->full_name,
                 'photo_url' => $wensh?->photo === null ? null : Storage::disk('public')->url($wensh->photo),
+                'rating' => $wensh?->averageRating(),
                 'plate_number' => $wensh?->truck_plate_number,
             ],
             'distance_km' => $distanceKm === null ? null : round($distanceKm, 1),

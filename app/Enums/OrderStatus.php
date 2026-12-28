@@ -10,4 +10,5 @@ enum OrderStatus: string
     case Cancelled = 'cancelled';
     case Completed = 'completed';
     case InWay = 'in_way';
+    case PendingUserCompletion = 'pending_user_completion';
 }

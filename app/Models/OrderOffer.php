@@ -15,6 +15,19 @@ class OrderOffer extends Model
 {
     use LogsActivity;
 
+    /**
+     * The customer and the driver of the offer, with everything their API summaries need.
+     *
+     * @return array<int|string, mixed>
+     */
+    public static function partyRelations(): array
+    {
+        return [
+            'user:id,name,profile_photo_path',
+            'wensh' => fn ($query) => $query->withAvg('ratings', 'rating'),
+        ];
+    }
+
     protected function casts(): array
     {
         return [

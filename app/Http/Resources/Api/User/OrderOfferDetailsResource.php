@@ -2,6 +2,8 @@
 
 namespace App\Http\Resources\Api\User;
 
+use App\Http\Resources\Api\OfferUserResource;
+use App\Http\Resources\Api\OfferWenshResource;
 use App\Models\OrderOffer;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -34,6 +36,8 @@ class OrderOfferDetailsResource extends JsonResource
             'status' => $this->status,
             'made_from' => $this->made_from,
             'wensh_id' => $this->wensh_id,
+            'user' => OfferUserResource::make($this->user),
+            'wensh' => OfferWenshResource::make($this->wensh),
             'order_status' => $order->status,
             'type' => $order->type,
             'is_scheduled' => $isScheduled,
